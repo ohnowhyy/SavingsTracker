@@ -1,6 +1,8 @@
 package com.projectreport.savingstracker
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -15,6 +17,15 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+        findViewById<Button>(R.id.buttonNewChallenge).setOnClickListener {
+            startActivity(Intent(this, NewChallengeActivity::class.java))
+        }
+        findViewById<Button>(R.id.buttonArchive).setOnClickListener {
+            startActivity(Intent(this, ArchiveActivity::class.java))
+        }
+        findViewById<Button>(R.id.buttonStatistics).setOnClickListener {
+            startActivity(Intent(this, StatisticsActivity::class.java))
         }
     }
 }
