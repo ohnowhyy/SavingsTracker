@@ -16,6 +16,13 @@
         android:text="Home"
         android:textSize="24sp" />
 
+    <TextView
+        android:id="@+id/textActiveChallenge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:text="No active challenge" />
+
     <Button
         android:id="@+id/buttonNewChallenge"
         android:layout_width="match_parent"

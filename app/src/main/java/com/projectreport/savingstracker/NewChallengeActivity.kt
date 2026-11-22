@@ -7,9 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.launch
 
 /** Screen where the user sets up a new savings challenge. */
 class NewChallengeActivity : AppCompatActivity() {
@@ -29,7 +31,7 @@ class NewChallengeActivity : AppCompatActivity() {
         }
     }
 
-    /** Reads the form, checks it, and shows errors under the fields that need fixing. */
+    /** Reads the form, checks it, and saves the challenge if everything is valid. */
     private fun onCreateClicked() {
         // Read what the user typed
         val goalName = findViewById<TextInputEditText>(R.id.inputGoalName).text.toString()
@@ -52,9 +54,30 @@ class NewChallengeActivity : AppCompatActivity() {
         findViewById<TextInputLayout>(R.id.layoutTarget).error = result.targetError
         findViewById<TextInputLayout>(R.id.layoutMaxPerDay).error = result.maxPerDayError
 
-        if (result.isValid) {
-            // Temporary: saving the challenge comes in a later step
-            Toast.makeText(this, "Looks good! Saving comes next.", Toast.LENGTH_SHORT).show()
+        if (!result.isValid) return
+
+        // Turn the selected distribution chip into a Distribution value
+        val distribution = when (findViewById<ChipGroup>(R.id.chipGroupDistribution).checkedChipId) {
+            R.id.chipFixed -> Distribution.FIXED
+            R.id.chipAscending -> Distribution.ASCENDING
+            R.id.chipDescending -> Distribution.DESCENDING
+            else -> Distribution.RANDOM
+        }
+
+        // Build the challenge from the form values
+        val challenge = Challenge(
+            goalName = goalName.trim(),
+            targetAmount = targetText.toInt(),
+            maxPerDay = maxPerDayText.toInt(),
+            durationDays = durationDays,
+            distribution = distribution
+        )
+
+        // Save it in the background, then go back to the home screen
+        lifecycleScope.launch {
+            AppDatabase.getInstance(this@NewChallengeActivity).challengeDao().insert(challenge)
+            Toast.makeText(this@NewChallengeActivity, "Challenge created", Toast.LENGTH_SHORT).show()
+            finish()
         }
     }
 }
