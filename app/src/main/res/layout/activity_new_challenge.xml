@@ -50,7 +50,8 @@
                 android:id="@+id/inputTarget"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="numberDecimal" />
+                android:inputType="number"
+                android:maxLength="6" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Maximum per day -->
@@ -67,7 +68,8 @@
                 android:id="@+id/inputMaxPerDay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="numberDecimal" />
+                android:inputType="number"
+                android:maxLength="6"/>
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Duration -->
