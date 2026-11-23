@@ -5,14 +5,15 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 
 /** Home screen: shows the active challenge and links to the other screens. */
 class MainActivity : AppCompatActivity() {
+
+    private val viewModel: HomeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,25 +33,31 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.buttonStatistics).setOnClickListener {
             startActivity(Intent(this, StatisticsActivity::class.java))
         }
+
+        // Update the screen whenever the ViewModel has new data
+        viewModel.activeChallenge.observe(this) { active ->
+            showActiveChallenge(active)
+        }
     }
 
     /** Runs every time the screen becomes visible, so it always shows fresh data. */
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch {
-            val database = AppDatabase.getInstance(this@MainActivity)
-            val active = database.challengeDao().getActiveChallenge()
+        viewModel.load()
+    }
 
-            findViewById<TextView>(R.id.textActiveChallenge).text =
-                if (active == null) {
-                    "No active challenge"
-                } else {
-                    // Load the grid to show its cell amounts (replaced by the real grid later)
-                    val cells = database.cellDao().getCellsForChallenge(active.id)
-                    "Active challenge: ${active.goalName} (€${active.targetAmount}, ${active.durationDays} days)\n" +
-                        "${cells.size} cells, €${cells.sumOf { it.amount }} in total\n" +
-                        cells.joinToString(", ") { "€${it.amount}" }
-                }
-        }
+    /** Shows the active challenge, or a message when there is none. */
+    private fun showActiveChallenge(active: HomeViewModel.ActiveChallenge?) {
+        findViewById<TextView>(R.id.textActiveChallenge).text =
+            if (active == null) {
+                "No active challenge"
+            } else {
+                // Temporary list of cell amounts (replaced by the real grid later)
+                val challenge = active.challenge
+                val cells = active.cells
+                "Active challenge: ${challenge.goalName} (€${challenge.targetAmount}, ${challenge.durationDays} days)\n" +
+                    "${cells.size} cells, €${cells.sumOf { it.amount }} in total\n" +
+                    cells.joinToString(", ") { "€${it.amount}" }
+            }
     }
 }
