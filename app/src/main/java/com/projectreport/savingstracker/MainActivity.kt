@@ -38,13 +38,19 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
-            val active = AppDatabase.getInstance(this@MainActivity)
-                .challengeDao()
-                .getActiveChallenge()
+            val database = AppDatabase.getInstance(this@MainActivity)
+            val active = database.challengeDao().getActiveChallenge()
 
             findViewById<TextView>(R.id.textActiveChallenge).text =
-                if (active == null) "No active challenge"
-                else "Active challenge: ${active.goalName} (€${active.targetAmount}, ${active.durationDays} days)"
+                if (active == null) {
+                    "No active challenge"
+                } else {
+                    // Load the grid to show its cell amounts (replaced by the real grid later)
+                    val cells = database.cellDao().getCellsForChallenge(active.id)
+                    "Active challenge: ${active.goalName} (€${active.targetAmount}, ${active.durationDays} days)\n" +
+                        "${cells.size} cells, €${cells.sumOf { it.amount }} in total\n" +
+                        cells.joinToString(", ") { "€${it.amount}" }
+                }
         }
     }
 }

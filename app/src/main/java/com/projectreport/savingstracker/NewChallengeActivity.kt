@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.room.withTransaction
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -31,7 +32,7 @@ class NewChallengeActivity : AppCompatActivity() {
         }
     }
 
-    /** Reads the form, checks it, and saves the challenge if everything is valid. */
+    /** Reads the form, checks it, and saves the challenge and its grid if everything is valid. */
     private fun onCreateClicked() {
         // Read what the user typed
         val goalName = findViewById<TextInputEditText>(R.id.inputGoalName).text.toString()
@@ -73,9 +74,27 @@ class NewChallengeActivity : AppCompatActivity() {
             distribution = distribution
         )
 
-        // Save it in the background, then go back to the home screen
+        // Work out the amount for every cell of the grid
+        val amounts = GridGenerator.generate(
+            target = challenge.targetAmount,
+            maxPerDay = challenge.maxPerDay,
+            days = challenge.durationDays,
+            distribution = challenge.distribution
+        )
+
+        // Save the challenge and its cells in the background, then go back to the home screen
         lifecycleScope.launch {
-            AppDatabase.getInstance(this@NewChallengeActivity).challengeDao().insert(challenge)
+            val database = AppDatabase.getInstance(this@NewChallengeActivity)
+
+            // Either both the challenge and all its cells are saved, or nothing is
+            database.withTransaction {
+                val challengeId = database.challengeDao().insert(challenge)
+                val cells = amounts.mapIndexed { index, amount ->
+                    Cell(challengeId = challengeId, position = index, amount = amount)
+                }
+                database.cellDao().insertAll(cells)
+            }
+
             Toast.makeText(this@NewChallengeActivity, "Challenge created", Toast.LENGTH_SHORT).show()
             finish()
         }
