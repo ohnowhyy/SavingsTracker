@@ -7,9 +7,15 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 
-/** Turns a list of cells into grid views, one circle per cell. */
-class CellAdapter : ListAdapter<Cell, CellAdapter.CellViewHolder>(CellDiffCallback) {
+/**
+ * Turns a list of cells into grid views, one circle per cell.
+ * [onCellClick] is called with the cell the user tapped.
+ */
+class CellAdapter(
+    private val onCellClick: (Cell) -> Unit
+) : ListAdapter<Cell, CellAdapter.CellViewHolder>(CellDiffCallback) {
 
     /** Keeps the views of one cell, so they don't have to be looked up again on every scroll. */
     class CellViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -25,7 +31,20 @@ class CellAdapter : ListAdapter<Cell, CellAdapter.CellViewHolder>(CellDiffCallba
     /** Fills a cell view with the data of the cell at this position. */
     override fun onBindViewHolder(holder: CellViewHolder, position: Int) {
         val cell = getItem(position)
-        holder.amountText.text = "€${cell.amount}"
+        val text = holder.amountText
+
+        text.text = "€${cell.amount}"
+
+        // Tapped cells are filled with the theme's main colour, untapped ones stay grey
+        if (cell.isTapped) {
+            text.setBackgroundResource(R.drawable.bg_cell_tapped)
+            text.setTextColor(MaterialColors.getColor(text, com.google.android.material.R.attr.colorOnPrimary))
+        } else {
+            text.setBackgroundResource(R.drawable.bg_cell)
+            text.setTextColor(MaterialColors.getColor(text, com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }
+
+        text.setOnClickListener { onCellClick(cell) }
     }
 }
 

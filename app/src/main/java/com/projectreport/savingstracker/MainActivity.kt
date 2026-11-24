@@ -18,7 +18,7 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: HomeViewModel by viewModels()
 
-    private val cellAdapter = CellAdapter()
+    private val cellAdapter = CellAdapter { cell -> viewModel.toggleCell(cell) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

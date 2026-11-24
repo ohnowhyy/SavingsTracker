@@ -32,4 +32,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 else ActiveChallenge(challenge, database.cellDao().getCellsForChallenge(challenge.id))
         }
     }
+
+    /**
+     * Marks a cell as saved, or unmarks it if it was already saved.
+     * Records the time of the change, then reloads so the screen shows the new state.
+     */
+    fun toggleCell(cell: Cell) {
+        viewModelScope.launch {
+            val changed = cell.copy(
+                isTapped = !cell.isTapped,
+                changedAt = System.currentTimeMillis()
+            )
+            database.cellDao().update(changed)
+            load()
+        }
+    }
 }
