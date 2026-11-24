@@ -1,171 +1,180 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".NewChallengeActivity">
 
-    <LinearLayout
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_height="?attr/actionBarSize"
+        app:navigationContentDescription="Back"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="New challenge" />
 
-        <!-- Screen title -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="New challenge"
-            android:textSize="24sp"
-            android:layout_marginBottom="16dp" />
+    <!-- Only the form scrolls; the app bar stays in place -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <!-- Goal name -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutGoalName"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Goal name">
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputGoalName"
+            <!-- Goal name -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutGoalName"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textCapSentences" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:hint="Goal name">
 
-        <!-- Savings target -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutTarget"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Savings target"
-            app:suffixText="€">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputGoalName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputTarget"
+            <!-- Savings target -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutTarget"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number"
-                android:maxLength="6" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="12dp"
+                android:hint="Savings target"
+                app:suffixText="€">
 
-        <!-- Maximum per day -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutMaxPerDay"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Maximum per day"
-            app:suffixText="€">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputTarget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="6" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputMaxPerDay"
+            <!-- Maximum per day -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutMaxPerDay"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number"
-                android:maxLength="6"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="12dp"
+                android:hint="Maximum per day"
+                app:suffixText="€">
 
-        <!-- Duration -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Duration" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputMaxPerDay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="6"/>
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupDuration"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip10"
-                style="@style/Widget.Material3.Chip.Filter"
+            <!-- Duration -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="10 days" />
+                android:layout_marginTop="20dp"
+                android:text="Duration" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip30"
-                style="@style/Widget.Material3.Chip.Filter"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupDuration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip10"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="10 days" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip30"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="30 days" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip50"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="50 days" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip100"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="100 days" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Distribution -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="30 days" />
+                android:layout_marginTop="20dp"
+                android:text="Distribution" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip50"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupDistribution"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="50 days" />
+                app:singleSelection="true"
+                app:selectionRequired="true">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip100"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRandom"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Random" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFixed"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Fixed" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAscending"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ascending" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDescending"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Descending" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Create button -->
+            <Button
+                android:id="@+id/buttonCreate"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="100 days" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <!-- Distribution -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Distribution" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupDistribution"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipRandom"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="Random" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFixed"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Fixed" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAscending"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Ascending" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipDescending"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Descending" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <!-- Create button -->
-        <Button
-            android:id="@+id/buttonCreate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="Create challenge" />
-    </LinearLayout>
-</ScrollView>
+                android:layout_marginTop="32dp"
+                android:text="Create challenge" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
