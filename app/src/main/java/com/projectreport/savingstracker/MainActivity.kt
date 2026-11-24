@@ -10,8 +10,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.progressindicator.LinearProgressIndicator
 
 /** Home screen: shows the active challenge grid and links to the other screens. */
 class MainActivity : AppCompatActivity() {
@@ -59,20 +62,33 @@ class MainActivity : AppCompatActivity() {
         viewModel.load()
     }
 
-    /** Shows the active challenge and its grid, or a message when there is none. */
+    /** Shows the summary card and grid of the active challenge, or a message when there is none. */
     private fun showActiveChallenge(active: HomeViewModel.ActiveChallenge?) {
-        val text = findViewById<TextView>(R.id.textActiveChallenge)
+        val noChallengeText = findViewById<TextView>(R.id.textNoChallenge)
+        val summaryCard = findViewById<MaterialCardView>(R.id.cardSummary)
         val recyclerCells = findViewById<RecyclerView>(R.id.recyclerCells)
 
+        noChallengeText.isVisible = active == null
+        summaryCard.isVisible = active != null
+        recyclerCells.isInvisible = active == null
+
         if (active == null) {
-            text.text = "No active challenge"
-            recyclerCells.isInvisible = true
             cellAdapter.submitList(emptyList())
-        } else {
-            val challenge = active.challenge
-            text.text = "${challenge.goalName}: €${challenge.targetAmount} in ${challenge.durationDays} days"
-            recyclerCells.isInvisible = false
-            cellAdapter.submitList(active.cells)
+            return
         }
+
+        val challenge = active.challenge
+        findViewById<TextView>(R.id.textGoalName).text = challenge.goalName
+        findViewById<TextView>(R.id.textDaysLeft).text =
+            if (active.daysLeft == 1) "1 day left" else "${active.daysLeft} days left"
+        findViewById<TextView>(R.id.textSaved).text = "€${active.savedAmount} saved"
+        findViewById<TextView>(R.id.textTarget).text = "of €${challenge.targetAmount}"
+
+        // The bar runs from 0 to the target, so it fills up in euros
+        val progress = findViewById<LinearProgressIndicator>(R.id.progressSaved)
+        progress.max = challenge.targetAmount
+        progress.setProgressCompat(active.savedAmount, true)
+
+        cellAdapter.submitList(active.cells)
     }
 }
