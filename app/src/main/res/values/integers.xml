@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Number of columns in the challenge grid on narrow screens (phones in portrait) -->
+    <integer name="grid_columns">4</integer>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wider screens (phones in landscape, tablets) fit twice as many columns,
+         so the cells stay about the same size as in portrait -->
+    <integer name="grid_columns">8</integer>
+</resources>

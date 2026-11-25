@@ -25,7 +25,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.main).padForSystemBars(bottomBar = findViewById(R.id.bottomNav))
+        findViewById<View>(R.id.main).padForSystemBars(
+            content = findViewById(R.id.content),
+            bottomBar = findViewById(R.id.bottomNav)
+        )
         setUpBottomNavigation(R.id.navHome)
 
         // The empty state's button is the only way to start a challenge,
@@ -34,14 +37,17 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, NewChallengeActivity::class.java))
         }
 
-        // Dashed preview circles for the empty state (3 rows of 4)
-        val recyclerPlaceholder = findViewById<RecyclerView>(R.id.recyclerPlaceholder)
-        recyclerPlaceholder.layoutManager = GridLayoutManager(this, 4)
-        recyclerPlaceholder.adapter = PlaceholderCellAdapter(12)
+        // 4 columns on phones in portrait, 8 on wider screens (see res/values-w600dp/integers.xml)
+        val columns = resources.getInteger(R.integer.grid_columns)
 
-        // Show the cells in a grid with 4 columns
+        // Dashed preview circles for the empty state (3 rows)
+        val recyclerPlaceholder = findViewById<RecyclerView>(R.id.recyclerPlaceholder)
+        recyclerPlaceholder.layoutManager = GridLayoutManager(this, columns)
+        recyclerPlaceholder.adapter = PlaceholderCellAdapter(columns * 3)
+
+        // Show the cells in a grid
         val recyclerCells = findViewById<RecyclerView>(R.id.recyclerCells)
-        recyclerCells.layoutManager = GridLayoutManager(this, 4)
+        recyclerCells.layoutManager = GridLayoutManager(this, columns)
         recyclerCells.adapter = cellAdapter
 
         // Update the screen whenever the ViewModel has new data
