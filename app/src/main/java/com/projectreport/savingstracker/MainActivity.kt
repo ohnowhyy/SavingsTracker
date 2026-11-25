@@ -8,14 +8,13 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
-/** Home screen: shows the active challenge grid and links to the other screens. */
+/** Home screen: shows the active challenge grid, or an invitation to start one. */
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: HomeViewModel by viewModels()
@@ -29,9 +28,16 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.main).padForSystemBars(bottomBar = findViewById(R.id.bottomNav))
         setUpBottomNavigation(R.id.navHome)
 
-        findViewById<Button>(R.id.buttonNewChallenge).setOnClickListener {
+        // The empty state's button is the only way to start a challenge,
+        // so a second one can't be started while one is active
+        findViewById<Button>(R.id.buttonStartChallenge).setOnClickListener {
             startActivity(Intent(this, NewChallengeActivity::class.java))
         }
+
+        // Dashed preview circles for the empty state (3 rows of 4)
+        val recyclerPlaceholder = findViewById<RecyclerView>(R.id.recyclerPlaceholder)
+        recyclerPlaceholder.layoutManager = GridLayoutManager(this, 4)
+        recyclerPlaceholder.adapter = PlaceholderCellAdapter(12)
 
         // Show the cells in a grid with 4 columns
         val recyclerCells = findViewById<RecyclerView>(R.id.recyclerCells)
@@ -50,15 +56,11 @@ class MainActivity : AppCompatActivity() {
         viewModel.load()
     }
 
-    /** Shows the summary card and grid of the active challenge, or a message when there is none. */
+    /** Shows the summary card and grid of the active challenge, or the empty state when there is none. */
     private fun showActiveChallenge(active: HomeViewModel.ActiveChallenge?) {
-        val noChallengeText = findViewById<TextView>(R.id.textNoChallenge)
-        val summaryCard = findViewById<MaterialCardView>(R.id.cardSummary)
-        val recyclerCells = findViewById<RecyclerView>(R.id.recyclerCells)
-
-        noChallengeText.isVisible = active == null
-        summaryCard.isVisible = active != null
-        recyclerCells.isInvisible = active == null
+        findViewById<View>(R.id.layoutEmptyState).isVisible = active == null
+        findViewById<MaterialCardView>(R.id.cardSummary).isVisible = active != null
+        findViewById<RecyclerView>(R.id.recyclerCells).isVisible = active != null
 
         if (active == null) {
             cellAdapter.submitList(emptyList())
