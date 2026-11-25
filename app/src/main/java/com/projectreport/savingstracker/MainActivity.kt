@@ -26,15 +26,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.main).padForSystemBars()
+        findViewById<View>(R.id.main).padForSystemBars(bottomBar = findViewById(R.id.bottomNav))
+        setUpBottomNavigation(R.id.navHome)
+
         findViewById<Button>(R.id.buttonNewChallenge).setOnClickListener {
             startActivity(Intent(this, NewChallengeActivity::class.java))
-        }
-        findViewById<Button>(R.id.buttonArchive).setOnClickListener {
-            startActivity(Intent(this, ArchiveActivity::class.java))
-        }
-        findViewById<Button>(R.id.buttonStatistics).setOnClickListener {
-            startActivity(Intent(this, StatisticsActivity::class.java))
         }
 
         // Show the cells in a grid with 4 columns

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Items of the bottom navigation bar on Home, Archive and Statistics -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/navHome"
+        android:icon="@drawable/ic_nav_home"
+        android:title="Home" />
+
+    <item
+        android:id="@+id/navArchive"
+        android:icon="@drawable/ic_nav_archive"
+        android:title="Archive" />
+
+    <item
+        android:id="@+id/navStats"
+        android:icon="@drawable/ic_nav_stats"
+        android:title="Stats" />
+</menu>

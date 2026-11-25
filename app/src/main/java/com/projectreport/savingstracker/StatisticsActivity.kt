@@ -12,6 +12,7 @@ class StatisticsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_statistics)
-        findViewById<View>(R.id.main).padForSystemBars()
+        findViewById<View>(R.id.main).padForSystemBars(bottomBar = findViewById(R.id.bottomNav))
+        setUpBottomNavigation(R.id.navStats)
     }
 }

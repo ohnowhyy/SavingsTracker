@@ -24,4 +24,10 @@
         android:text="Your statistics will appear here once you have saved something."
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="?android:attr/textColorSecondary" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:menu="@menu/bottom_nav" />
 </LinearLayout>
