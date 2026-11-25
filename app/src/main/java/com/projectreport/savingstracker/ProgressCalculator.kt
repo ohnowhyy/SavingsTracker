@@ -14,6 +14,10 @@ object ProgressCalculator {
     fun savedAmount(cells: List<Cell>): Int =
         cells.filter { it.isTapped }.sumOf { it.amount }
 
+    /** Counts how many cells have been tapped. */
+    fun tappedCells(cells: List<Cell>): Int =
+        cells.count { it.isTapped }
+
     /**
      * Turns a point in time into a calendar day number in the given time zone.
      * Two times on the same local date give the same number; the next date gives that number + 1.

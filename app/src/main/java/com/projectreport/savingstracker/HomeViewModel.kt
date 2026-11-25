@@ -19,6 +19,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val challenge: Challenge,
         val cells: List<Cell>,
         val savedAmount: Int,
+        val tappedCells: Int,
         val daysLeft: Int
     )
 
@@ -43,6 +44,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 challenge = challenge,
                 cells = cells,
                 savedAmount = ProgressCalculator.savedAmount(cells),
+                tappedCells = ProgressCalculator.tappedCells(cells),
                 daysLeft = ProgressCalculator.daysLeft(
                     createdAt = challenge.createdAt,
                     durationDays = challenge.durationDays,

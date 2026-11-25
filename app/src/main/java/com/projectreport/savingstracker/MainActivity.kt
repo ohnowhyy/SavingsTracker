@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
             if (active.daysLeft == 1) "1 day left" else "${active.daysLeft} days left"
         findViewById<TextView>(R.id.textSaved).text = "€${active.savedAmount} saved"
         findViewById<TextView>(R.id.textTarget).text = "of €${challenge.targetAmount}"
+        findViewById<TextView>(R.id.textCells).text = "${active.tappedCells} of ${active.cells.size} cells"
 
         // The bar runs from 0 to the target, so it fills up in euros
         val progress = findViewById<LinearProgressIndicator>(R.id.progressSaved)

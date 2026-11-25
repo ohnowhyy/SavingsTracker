@@ -30,6 +30,12 @@ class ProgressCalculatorTest {
     }
 
     @Test
+    fun tappedCells_countsOnlyTappedCells() {
+        val cells = listOf(cell(5, true), cell(10, false), cell(7, true))
+        assertEquals(2, ProgressCalculator.tappedCells(cells))
+    }
+
+    @Test
     fun dayNumber_sameDateGivesSameNumber() {
         // 00:30 and 23:30 on the same UTC date
         assertEquals(
