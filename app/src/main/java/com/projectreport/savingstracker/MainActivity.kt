@@ -81,6 +81,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.textTarget).text = "of €${challenge.targetAmount}"
         findViewById<TextView>(R.id.textCells).text = "${active.tappedCells} of ${active.cells.size} cells"
 
+        // The streak, with a nudge when nothing has been saved yet today
+        findViewById<TextView>(R.id.textStreak).text = when {
+            active.streak == 0 -> "Start your streak today"
+            active.tappedToday -> "${active.streak} day streak"
+            else -> "${active.streak} day streak · save today to keep it"
+        }
+
         // The bar runs from 0 to the target, so it fills up in euros
         val progress = findViewById<LinearProgressIndicator>(R.id.progressSaved)
         progress.max = challenge.targetAmount

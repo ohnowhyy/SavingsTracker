@@ -34,4 +34,37 @@ object ProgressCalculator {
         val daysSinceStart = dayNumber(now, timeZone) - dayNumber(createdAt, timeZone)
         return (durationDays - daysSinceStart).toInt().coerceAtLeast(0)
     }
+
+    /**
+     * The calendar days on which at least one cell was tapped (and is still tapped).
+     * Each cell only stores the time of its last change, so a cell that was untapped
+     * and tapped again counts on the day of the newest tap.
+     */
+    private fun tapDays(cells: List<Cell>, timeZone: TimeZone): Set<Long> =
+        cells.filter { it.isTapped }
+            .mapNotNull { cell -> cell.changedAt?.let { dayNumber(it, timeZone) } }
+            .toSet()
+
+    /** True when at least one cell has been tapped today. */
+    fun tappedToday(cells: List<Cell>, now: Long, timeZone: TimeZone): Boolean =
+        dayNumber(now, timeZone) in tapDays(cells, timeZone)
+
+    /**
+     * The current streak: how many calendar days in a row have at least one tapped cell.
+     * If nothing has been tapped today yet, the streak still counts from yesterday:
+     * today is "at risk", but the streak isn't lost until the day is over.
+     */
+    fun currentStreak(cells: List<Cell>, now: Long, timeZone: TimeZone): Int {
+        val days = tapDays(cells, timeZone)
+        val today = dayNumber(now, timeZone)
+
+        // Start counting from today if it has a tap, otherwise from yesterday
+        var day = if (today in days) today else today - 1
+        var streak = 0
+        while (day in days) {
+            streak++
+            day--
+        }
+        return streak
+    }
 }

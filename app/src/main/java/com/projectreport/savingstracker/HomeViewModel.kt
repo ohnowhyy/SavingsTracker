@@ -20,7 +20,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val cells: List<Cell>,
         val savedAmount: Int,
         val tappedCells: Int,
-        val daysLeft: Int
+        val daysLeft: Int,
+        val streak: Int,
+        val tappedToday: Boolean
     )
 
     private val database = AppDatabase.getInstance(application)
@@ -40,17 +42,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             val cells = database.cellDao().getCellsForChallenge(challenge.id)
+            val now = System.currentTimeMillis()
+            val timeZone = TimeZone.getDefault()
+
             _activeChallenge.value = ActiveChallenge(
                 challenge = challenge,
                 cells = cells,
                 savedAmount = ProgressCalculator.savedAmount(cells),
                 tappedCells = ProgressCalculator.tappedCells(cells),
-                daysLeft = ProgressCalculator.daysLeft(
-                    createdAt = challenge.createdAt,
-                    durationDays = challenge.durationDays,
-                    now = System.currentTimeMillis(),
-                    timeZone = TimeZone.getDefault()
-                )
+                daysLeft = ProgressCalculator.daysLeft(challenge.createdAt, challenge.durationDays, now, timeZone),
+                streak = ProgressCalculator.currentStreak(cells, now, timeZone),
+                tappedToday = ProgressCalculator.tappedToday(cells, now, timeZone)
             )
         }
     }

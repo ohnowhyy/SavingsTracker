@@ -1,12 +1,15 @@
 package com.projectreport.savingstracker
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.TimeZone
 
 /** Unit tests for ProgressCalculator: saved amount, calendar days and days left. */
 class ProgressCalculatorTest {
 
+    // Fixed time zones, so the tests give the same result on any computer
     private val utc = TimeZone.getTimeZone("UTC")
     private val sofia = TimeZone.getTimeZone("Europe/Sofia")
 
@@ -74,5 +77,61 @@ class ProgressCalculatorTest {
     fun daysLeft_changesAtMidnightNotAfter24Hours() {
         // Created at 23:00, checked one hour later just after midnight: already day 2
         assertEquals(9, ProgressCalculator.daysLeft(23 * hour, 10, 24 * hour + 5 * 60 * 1000L, utc))
+    }
+
+    /** Midday on day 10, used as "now" in the streak tests. */
+    private val now = 10 * day + 12 * hour
+
+    /** Builds a tapped cell that was tapped at the given time. */
+    private fun tappedAt(time: Long) =
+        Cell(challengeId = 1, position = 0, amount = 5, isTapped = true, changedAt = time)
+
+    @Test
+    fun streak_isZeroWithoutTaps() {
+        assertEquals(0, ProgressCalculator.currentStreak(emptyList(), now, utc))
+    }
+
+    @Test
+    fun streak_countsTodayAndConsecutiveDaysBefore() {
+        // Tapped today (day 10), day 9 and day 8
+        val cells = listOf(tappedAt(now), tappedAt(now - day), tappedAt(now - 2 * day))
+        assertEquals(3, ProgressCalculator.currentStreak(cells, now, utc))
+    }
+
+    @Test
+    fun streak_staysAliveWhenNothingTappedToday() {
+        // Tapped yesterday and the day before, nothing yet today
+        val cells = listOf(tappedAt(now - day), tappedAt(now - 2 * day))
+        assertEquals(2, ProgressCalculator.currentStreak(cells, now, utc))
+        assertFalse(ProgressCalculator.tappedToday(cells, now, utc))
+    }
+
+    @Test
+    fun streak_isZeroWhenLastTapWasTwoDaysAgo() {
+        val cells = listOf(tappedAt(now - 2 * day))
+        assertEquals(0, ProgressCalculator.currentStreak(cells, now, utc))
+    }
+
+    @Test
+    fun streak_stopsAtAGap() {
+        // Today and yesterday, then a missed day, then three days ago
+        val cells = listOf(tappedAt(now), tappedAt(now - day), tappedAt(now - 3 * day))
+        assertEquals(2, ProgressCalculator.currentStreak(cells, now, utc))
+    }
+
+    @Test
+    fun streak_countsSeveralTapsOnOneDayOnce() {
+        val cells = listOf(tappedAt(now), tappedAt(now - hour), tappedAt(now - 2 * hour))
+        assertEquals(1, ProgressCalculator.currentStreak(cells, now, utc))
+        assertTrue(ProgressCalculator.tappedToday(cells, now, utc))
+    }
+
+    @Test
+    fun streak_ignoresUntappedCells() {
+        // A cell untapped today does not count as saving today
+        val untapped = Cell(challengeId = 1, position = 1, amount = 5, isTapped = false, changedAt = now)
+        val cells = listOf(untapped, tappedAt(now - day))
+        assertEquals(1, ProgressCalculator.currentStreak(cells, now, utc))
+        assertFalse(ProgressCalculator.tappedToday(cells, now, utc))
     }
 }
