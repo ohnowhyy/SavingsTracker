@@ -3,6 +3,7 @@ package com.projectreport.savingstracker
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 
 /** The list of things the app can do with the challenges table. */
 @Dao
@@ -15,4 +16,8 @@ interface ChallengeDao {
     /** Returns the currently active challenge, or null if there isn't one. */
     @Query("SELECT * FROM challenges WHERE status = 'ACTIVE' LIMIT 1")
     suspend fun getActiveChallenge(): Challenge?
+
+    /** Saves changes to an existing challenge, e.g. a new status. */
+    @Update
+    suspend fun update(challenge: Challenge)
 }

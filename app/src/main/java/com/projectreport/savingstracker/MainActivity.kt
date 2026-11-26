@@ -11,7 +11,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
 /** Home screen: shows the active challenge grid, or an invitation to start one. */
@@ -30,6 +32,17 @@ class MainActivity : AppCompatActivity() {
             bottomBar = findViewById(R.id.bottomNav)
         )
         setUpBottomNavigation(R.id.navHome)
+
+        // The ⋮ menu in the app bar
+        findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.actionAbandon -> {
+                    confirmAbandon()
+                    true
+                }
+                else -> false
+            }
+        }
 
         // The empty state's button is the only way to start a challenge,
         // so a second one can't be started while one is active
@@ -68,6 +81,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialCardView>(R.id.cardSummary).isVisible = active != null
         findViewById<RecyclerView>(R.id.recyclerCells).isVisible = active != null
 
+        // Abandoning only makes sense while a challenge is active
+        findViewById<MaterialToolbar>(R.id.toolbar).menu
+            .findItem(R.id.actionAbandon).isVisible = active != null
+
         if (active == null) {
             cellAdapter.submitList(emptyList())
             return
@@ -94,5 +111,19 @@ class MainActivity : AppCompatActivity() {
         progress.setProgressCompat(active.savedAmount, true)
 
         cellAdapter.submitList(active.cells)
+    }
+
+    /** Asks the user to confirm before abandoning, because it can't be undone. */
+    private fun confirmAbandon() {
+        val active = viewModel.activeChallenge.value ?: return
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Abandon ${active.challenge.goalName}?")
+            .setMessage(
+                "It moves to your archive with €${active.savedAmount} of " +
+                    "€${active.challenge.targetAmount} saved. This can't be undone."
+            )
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Abandon") { _, _ -> viewModel.abandonChallenge() }
+            .show()
     }
 }

@@ -71,4 +71,16 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             load()
         }
     }
+
+    /**
+     * Gives up the active challenge. It keeps its cells and moves to the archive
+     * (status ABANDONED), and Home goes back to its empty state.
+     */
+    fun abandonChallenge() {
+        val challenge = _activeChallenge.value?.challenge ?: return
+        viewModelScope.launch {
+            database.challengeDao().update(challenge.copy(status = ChallengeStatus.ABANDONED))
+            load()
+        }
+    }
 }
