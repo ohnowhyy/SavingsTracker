@@ -7,6 +7,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
@@ -22,6 +23,9 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: HomeViewModel by viewModels()
 
     private val cellAdapter = CellAdapter { cell -> viewModel.toggleCell(cell) }
+
+    /** The dialog currently on screen, if any, so it can be closed when the screen is destroyed. */
+    private var dialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +70,11 @@ class MainActivity : AppCompatActivity() {
         // Update the screen whenever the ViewModel has new data
         viewModel.activeChallenge.observe(this) { active ->
             showActiveChallenge(active)
+        }
+
+        // Celebrate when the last cell is tapped
+        viewModel.completedChallenge.observe(this) { completed ->
+            if (completed != null) showCompletionDialog(completed)
         }
     }
 
@@ -116,7 +125,7 @@ class MainActivity : AppCompatActivity() {
     /** Asks the user to confirm before abandoning, because it can't be undone. */
     private fun confirmAbandon() {
         val active = viewModel.activeChallenge.value ?: return
-        MaterialAlertDialogBuilder(this)
+        dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Abandon ${active.challenge.goalName}?")
             .setMessage(
                 "It moves to your archive with €${active.savedAmount} of " +
@@ -125,5 +134,25 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Abandon") { _, _ -> viewModel.abandonChallenge() }
             .show()
+    }
+
+    /** Celebrates a completed challenge, with a way to undo a mistaken last tap. */
+    private fun showCompletionDialog(completed: HomeViewModel.CompletedChallenge) {
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("You did it!")
+            .setMessage(
+                "${completed.challenge.goalName}: €${completed.savedAmount} saved. " +
+                    "You'll find it in your archive."
+            )
+            .setCancelable(false)
+            .setNegativeButton("Undo") { _, _ -> viewModel.undoCompletion() }
+            .setPositiveButton("Done") { _, _ -> viewModel.completionSeen() }
+            .show()
+    }
+
+    /** Closes any open dialog so it doesn't outlive the screen (e.g. on rotation). */
+    override fun onDestroy() {
+        dialog?.dismiss()
+        super.onDestroy()
     }
 }

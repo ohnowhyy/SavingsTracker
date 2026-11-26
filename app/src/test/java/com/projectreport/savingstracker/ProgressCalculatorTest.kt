@@ -39,6 +39,17 @@ class ProgressCalculatorTest {
     }
 
     @Test
+    fun isComplete_onlyWhenEveryCellIsTapped() {
+        assertFalse(ProgressCalculator.isComplete(listOf(cell(5, true), cell(10, false))))
+        assertTrue(ProgressCalculator.isComplete(listOf(cell(5, true), cell(10, true))))
+    }
+
+    @Test
+    fun isComplete_neverForAnEmptyGrid() {
+        assertFalse(ProgressCalculator.isComplete(emptyList()))
+    }
+
+    @Test
     fun dayNumber_sameDateGivesSameNumber() {
         // 00:30 and 23:30 on the same UTC date
         assertEquals(

@@ -32,6 +32,22 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** The active challenge with its cells, or null when there is none. The screen observes this. */
     val activeChallenge: LiveData<ActiveChallenge?> = _activeChallenge
 
+    /** What the celebration dialog needs, plus the tapped cell so the last tap can be undone. */
+    data class CompletedChallenge(
+        val challenge: Challenge,
+        val savedAmount: Int,
+        val cellBeforeLastTap: Cell
+    )
+
+    private val _completedChallenge = MutableLiveData<CompletedChallenge?>()
+
+    /**
+     * Set when the last cell is tapped, so the screen can celebrate.
+     * Cleared once the user closes the dialog, so it shows only once
+     * (but comes back if the screen rotates while it's open).
+     */
+    val completedChallenge: LiveData<CompletedChallenge?> = _completedChallenge
+
     /** Loads the active challenge and its cells from the database and works out the progress. */
     fun load() {
         viewModelScope.launch {
@@ -59,7 +75,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Marks a cell as saved, or unmarks it if it was already saved.
-     * Records the time of the change, then reloads so the screen shows the new state.
+     * Records the time of the change. If that was the last open cell,
+     * the challenge is complete. Then reloads so the screen shows the new state.
      */
     fun toggleCell(cell: Cell) {
         viewModelScope.launch {
@@ -68,6 +85,37 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 changedAt = System.currentTimeMillis()
             )
             database.cellDao().update(changed)
+
+            // Tapping the last open cell completes the challenge
+            val challenge = _activeChallenge.value?.challenge
+            val cells = database.cellDao().getCellsForChallenge(changed.challengeId)
+            if (challenge != null && ProgressCalculator.isComplete(cells)) {
+                database.challengeDao().update(challenge.copy(status = ChallengeStatus.COMPLETED))
+                _completedChallenge.value = CompletedChallenge(
+                    challenge = challenge,
+                    savedAmount = ProgressCalculator.savedAmount(cells),
+                    cellBeforeLastTap = cell
+                )
+            }
+            load()
+        }
+    }
+
+    /** The user closed the celebration dialog with Done. */
+    fun completionSeen() {
+        _completedChallenge.value = null
+    }
+
+    /**
+     * The last tap was a mistake: put that cell back exactly as it was
+     * and make the challenge active again.
+     */
+    fun undoCompletion() {
+        val completed = _completedChallenge.value ?: return
+        _completedChallenge.value = null
+        viewModelScope.launch {
+            database.challengeDao().update(completed.challenge.copy(status = ChallengeStatus.ACTIVE))
+            database.cellDao().update(completed.cellBeforeLastTap)
             load()
         }
     }

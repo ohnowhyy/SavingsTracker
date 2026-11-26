@@ -18,6 +18,10 @@ object ProgressCalculator {
     fun tappedCells(cells: List<Cell>): Int =
         cells.count { it.isTapped }
 
+    /** True when every cell of the grid has been tapped. */
+    fun isComplete(cells: List<Cell>): Boolean =
+        cells.isNotEmpty() && cells.all { it.isTapped }
+
     /**
      * Turns a point in time into a calendar day number in the given time zone.
      * Two times on the same local date give the same number; the next date gives that number + 1.
