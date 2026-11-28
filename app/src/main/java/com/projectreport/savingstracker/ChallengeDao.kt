@@ -17,6 +17,10 @@ interface ChallengeDao {
     @Query("SELECT * FROM challenges WHERE status = 'ACTIVE' LIMIT 1")
     suspend fun getActiveChallenge(): Challenge?
 
+    /** Returns all finished, abandoned and ended challenges, newest first. */
+    @Query("SELECT * FROM challenges WHERE status != 'ACTIVE' ORDER BY createdAt DESC")
+    suspend fun getArchivedChallenges(): List<Challenge>
+
     /** Saves changes to an existing challenge, e.g. a new status. */
     @Update
     suspend fun update(challenge: Challenge)
