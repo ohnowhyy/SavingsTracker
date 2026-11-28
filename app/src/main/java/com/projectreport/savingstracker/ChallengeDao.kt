@@ -21,6 +21,10 @@ interface ChallengeDao {
     @Query("SELECT * FROM challenges WHERE status != 'ACTIVE' ORDER BY createdAt DESC")
     suspend fun getArchivedChallenges(): List<Challenge>
 
+    /** Counts the finished, abandoned and ended challenges. */
+    @Query("SELECT COUNT(*) FROM challenges WHERE status != 'ACTIVE'")
+    suspend fun countArchivedChallenges(): Int
+
     /** Saves changes to an existing challenge, e.g. a new status. */
     @Update
     suspend fun update(challenge: Challenge)

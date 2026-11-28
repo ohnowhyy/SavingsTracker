@@ -32,6 +32,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** The active challenge with its cells, or null when there is none. The screen observes this. */
     val activeChallenge: LiveData<ActiveChallenge?> = _activeChallenge
 
+    private val _hasPastChallenges = MutableLiveData<Boolean>()
+
+    /** True once the archive has at least one challenge, so Home can greet returning users differently. */
+    val hasPastChallenges: LiveData<Boolean> = _hasPastChallenges
+
     /** What the celebration dialog needs, plus the tapped cell so the last tap can be undone. */
     data class CompletedChallenge(
         val challenge: Challenge,
@@ -68,7 +73,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val challenge = database.challengeDao().getActiveChallenge()
             if (challenge == null) {
-                _activeChallenge.value = null
+                showNoActiveChallenge()
                 return@launch
             }
 
@@ -86,7 +91,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     savedAmount = savedAmount,
                     percent = ProgressCalculator.completionPercent(savedAmount, challenge.targetAmount)
                 )
-                _activeChallenge.value = null
+                showNoActiveChallenge()
                 return@launch
             }
 
@@ -100,6 +105,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 tappedToday = ProgressCalculator.tappedToday(cells, now, timeZone)
             )
         }
+    }
+
+    /** Switches Home to its empty state, and checks whether the user has finished challenges before. */
+    private suspend fun showNoActiveChallenge() {
+        _hasPastChallenges.value = database.challengeDao().countArchivedChallenges() > 0
+        _activeChallenge.value = null
     }
 
     /**

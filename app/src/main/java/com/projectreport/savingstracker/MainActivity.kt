@@ -81,6 +81,19 @@ class MainActivity : AppCompatActivity() {
         viewModel.endedChallenge.observe(this) { ended ->
             if (ended != null) showEndedDialog(ended)
         }
+
+        // Returning users get a different invitation than first-time users
+        viewModel.hasPastChallenges.observe(this) { hasPast ->
+            findViewById<TextView>(R.id.textEmptyMessage).text =
+                if (hasPast) {
+                    "Ready for the next one? Start a new challenge, or look back at how you did in the Archive."
+                } else {
+                    "Set a savings target, pick a duration, and the app builds your grid. " +
+                        "Tap a cell each day to mark what you have put aside."
+                }
+            findViewById<Button>(R.id.buttonStartChallenge).text =
+                if (hasPast) "Start a new challenge" else "Start your first challenge"
+        }
     }
 
     /** Runs every time the screen becomes visible, so it always shows fresh data. */
