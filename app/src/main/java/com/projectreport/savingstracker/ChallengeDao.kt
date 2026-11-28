@@ -25,6 +25,10 @@ interface ChallengeDao {
     @Query("SELECT COUNT(*) FROM challenges WHERE status != 'ACTIVE'")
     suspend fun countArchivedChallenges(): Int
 
+    /** Returns every challenge, active or not, oldest first. */
+    @Query("SELECT * FROM challenges ORDER BY createdAt ASC")
+    suspend fun getAllChallenges(): List<Challenge>
+
     /** Saves changes to an existing challenge, e.g. a new status. */
     @Update
     suspend fun update(challenge: Challenge)

@@ -30,6 +30,13 @@ object ProgressCalculator {
         savedAmount * 100 / targetAmount
 
     /**
+     * The average of the given completion percentages, rounded down like the percentages themselves.
+     * Null when there are none, so the screen can show "–" instead of a misleading 0%.
+     */
+    fun averagePercent(percents: List<Int>): Int? =
+        if (percents.isEmpty()) null else percents.sum() / percents.size
+
+    /**
      * Turns a point in time into a calendar day number in the given time zone.
      * Two times on the same local date give the same number; the next date gives that number + 1.
      */

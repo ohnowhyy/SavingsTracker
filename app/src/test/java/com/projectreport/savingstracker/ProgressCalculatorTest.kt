@@ -63,6 +63,19 @@ class ProgressCalculatorTest {
     }
 
     @Test
+    fun averagePercent_roundsDown() {
+        // 100 + 40 + 80 + 0 = 220, divided by 4 = 55
+        assertEquals(55, ProgressCalculator.averagePercent(listOf(100, 40, 80, 0)))
+        // 33.5 rounds down to 33
+        assertEquals(33, ProgressCalculator.averagePercent(listOf(33, 34)))
+    }
+
+    @Test
+    fun averagePercent_isNullWithoutChallenges() {
+        assertEquals(null, ProgressCalculator.averagePercent(emptyList()))
+    }
+
+    @Test
     fun dayNumber_sameDateGivesSameNumber() {
         // 00:30 and 23:30 on the same UTC date
         assertEquals(
