@@ -81,20 +81,30 @@ class NewChallengeActivity : AppCompatActivity() {
             distribution = challenge.distribution
         )
 
+        // Ignore further taps while saving, so a double tap can't start a second save
+        findViewById<Button>(R.id.buttonCreate).isEnabled = false
+
         // Save the challenge and its cells in the background, then go back to the home screen
         lifecycleScope.launch {
             val database = AppDatabase.getInstance(this@NewChallengeActivity)
 
-            // Either both the challenge and all its cells are saved, or nothing is
-            database.withTransaction {
-                val challengeId = database.challengeDao().insert(challenge)
-                val cells = amounts.mapIndexed { index, amount ->
-                    Cell(challengeId = challengeId, position = index, amount = amount)
+            // Either both the challenge and all its cells are saved, or nothing is.
+            // Only one challenge can be active, so nothing is saved if one already is.
+            val saved = database.withTransaction {
+                if (database.challengeDao().getActiveChallenge() != null) {
+                    false
+                } else {
+                    val challengeId = database.challengeDao().insert(challenge)
+                    val cells = amounts.mapIndexed { index, amount ->
+                        Cell(challengeId = challengeId, position = index, amount = amount)
+                    }
+                    database.cellDao().insertAll(cells)
+                    true
                 }
-                database.cellDao().insertAll(cells)
             }
 
-            Toast.makeText(this@NewChallengeActivity, "Challenge created", Toast.LENGTH_SHORT).show()
+            val message = if (saved) "Challenge created" else "You already have an active challenge"
+            Toast.makeText(this@NewChallengeActivity, message, Toast.LENGTH_SHORT).show()
             finish()
         }
     }
