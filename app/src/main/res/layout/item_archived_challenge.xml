@@ -48,5 +48,14 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Abandoned · 62%" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/textHabit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?android:attr/textColorSecondary"
+            tools:text="28 Nov – 16 Jan · saved on 31 of 50 days · best streak 12 days" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

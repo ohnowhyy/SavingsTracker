@@ -158,4 +158,30 @@ class ProgressCalculatorTest {
         assertEquals(1, ProgressCalculator.currentStreak(cells, now, utc))
         assertFalse(ProgressCalculator.tappedToday(cells, now, utc))
     }
+
+    @Test
+    fun daysWithSaving_countsEachDayOnce() {
+        // Two taps on day 1, one on day 4; the untapped cell on day 3 doesn't count
+        val untapped = Cell(challengeId = 1, position = 1, amount = 5, isTapped = false, changedAt = 3 * day)
+        val cells = listOf(tappedAt(day), tappedAt(day + hour), tappedAt(4 * day), untapped)
+        assertEquals(2, ProgressCalculator.daysWithSaving(cells, utc))
+    }
+
+    @Test
+    fun longestStreak_findsTheLongestRun() {
+        // Days 1, 2, 3, then a gap, then 5 and 6: the longest run is 3 days
+        val cells = listOf(1, 2, 3, 5, 6).map { tappedAt(it * day) }
+        assertEquals(3, ProgressCalculator.longestStreak(cells, utc))
+    }
+
+    @Test
+    fun longestStreak_isOneForASingleDay() {
+        val cells = listOf(tappedAt(day), tappedAt(day + hour))
+        assertEquals(1, ProgressCalculator.longestStreak(cells, utc))
+    }
+
+    @Test
+    fun longestStreak_isZeroWithoutTaps() {
+        assertEquals(0, ProgressCalculator.longestStreak(emptyList(), utc))
+    }
 }

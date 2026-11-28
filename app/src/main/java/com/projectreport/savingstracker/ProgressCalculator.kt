@@ -78,4 +78,23 @@ object ProgressCalculator {
         }
         return streak
     }
+
+    /** How many different calendar days had at least one tapped cell. */
+    fun daysWithSaving(cells: List<Cell>, timeZone: TimeZone): Int =
+        tapDays(cells, timeZone).size
+
+    /** The longest run of consecutive calendar days with at least one tapped cell. */
+    fun longestStreak(cells: List<Cell>, timeZone: TimeZone): Int {
+        var longest = 0
+        var current = 0
+        var previousDay: Long? = null
+
+        for (day in tapDays(cells, timeZone).sorted()) {
+            // A day right after the previous one continues the run, anything else starts a new one
+            current = if (previousDay != null && day == previousDay + 1) current + 1 else 1
+            longest = maxOf(longest, current)
+            previousDay = day
+        }
+        return longest
+    }
 }
