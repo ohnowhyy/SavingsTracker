@@ -23,6 +23,13 @@ object ProgressCalculator {
         cells.isNotEmpty() && cells.all { it.isTapped }
 
     /**
+     * How much of the target has been saved, as a whole percentage.
+     * Rounded down, so an unfinished challenge never shows 100%.
+     */
+    fun completionPercent(savedAmount: Int, targetAmount: Int): Int =
+        savedAmount * 100 / targetAmount
+
+    /**
      * Turns a point in time into a calendar day number in the given time zone.
      * Two times on the same local date give the same number; the next date gives that number + 1.
      */

@@ -76,6 +76,11 @@ class MainActivity : AppCompatActivity() {
         viewModel.completedChallenge.observe(this) { completed ->
             if (completed != null) showCompletionDialog(completed)
         }
+
+        // Show the result when a challenge has passed its end date
+        viewModel.endedChallenge.observe(this) { ended ->
+            if (ended != null) showEndedDialog(ended)
+        }
     }
 
     /** Runs every time the screen becomes visible, so it always shows fresh data. */
@@ -102,7 +107,7 @@ class MainActivity : AppCompatActivity() {
         val challenge = active.challenge
         findViewById<TextView>(R.id.textGoalName).text = challenge.goalName
         findViewById<TextView>(R.id.textDaysLeft).text =
-            if (active.daysLeft == 1) "1 day left" else "${active.daysLeft} days left"
+            if (active.daysLeft == 1) "Last day" else "${active.daysLeft} days left"
         findViewById<TextView>(R.id.textSaved).text = "€${active.savedAmount} saved"
         findViewById<TextView>(R.id.textTarget).text = "of €${challenge.targetAmount}"
         findViewById<TextView>(R.id.textCells).text = "${active.tappedCells} of ${active.cells.size} cells"
@@ -147,6 +152,19 @@ class MainActivity : AppCompatActivity() {
             .setCancelable(false)
             .setNegativeButton("Undo") { _, _ -> viewModel.undoCompletion() }
             .setPositiveButton("Done") { _, _ -> viewModel.completionSeen() }
+            .show()
+    }
+
+    /** Shows the result of a challenge that ran out of time, as a result rather than a failure. */
+    private fun showEndedDialog(ended: HomeViewModel.EndedChallenge) {
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Time's up for ${ended.challenge.goalName}")
+            .setMessage(
+                "You saved €${ended.savedAmount} of €${ended.challenge.targetAmount} " +
+                    "(${ended.percent}%). You'll find it in your archive."
+            )
+            .setCancelable(false)
+            .setPositiveButton("OK") { _, _ -> viewModel.endSeen() }
             .show()
     }
 

@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 enum class Distribution { RANDOM, FIXED, ASCENDING, DESCENDING }
 
 /** Where a challenge is in its life. */
-enum class ChallengeStatus { ACTIVE, COMPLETED, ABANDONED }
+enum class ChallengeStatus { ACTIVE, COMPLETED, ABANDONED, ENDED }
 
 /**
  * One savings challenge, stored as one row in the "challenges" table.

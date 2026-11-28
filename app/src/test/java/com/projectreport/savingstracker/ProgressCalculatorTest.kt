@@ -50,6 +50,19 @@ class ProgressCalculatorTest {
     }
 
     @Test
+    fun completionPercent_roundsDown() {
+        assertEquals(87, ProgressCalculator.completionPercent(261, 300))
+        // Almost done is not done: 99.7% shows as 99
+        assertEquals(99, ProgressCalculator.completionPercent(299, 300))
+    }
+
+    @Test
+    fun completionPercent_coversNothingAndEverything() {
+        assertEquals(0, ProgressCalculator.completionPercent(0, 300))
+        assertEquals(100, ProgressCalculator.completionPercent(300, 300))
+    }
+
+    @Test
     fun dayNumber_sameDateGivesSameNumber() {
         // 00:30 and 23:30 on the same UTC date
         assertEquals(

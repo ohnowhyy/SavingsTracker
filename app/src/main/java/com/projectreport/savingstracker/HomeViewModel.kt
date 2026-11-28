@@ -48,6 +48,21 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
      */
     val completedChallenge: LiveData<CompletedChallenge?> = _completedChallenge
 
+    /** What the "Time's up" dialog needs. */
+    data class EndedChallenge(
+        val challenge: Challenge,
+        val savedAmount: Int,
+        val percent: Int
+    )
+
+    private val _endedChallenge = MutableLiveData<EndedChallenge?>()
+
+    /**
+     * Set when an unfinished challenge passes its last day, so the screen can show
+     * the result. Cleared once the user closes the dialog, like completedChallenge.
+     */
+    val endedChallenge: LiveData<EndedChallenge?> = _endedChallenge
+
     /** Loads the active challenge and its cells from the database and works out the progress. */
     fun load() {
         viewModelScope.launch {
@@ -60,13 +75,27 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val cells = database.cellDao().getCellsForChallenge(challenge.id)
             val now = System.currentTimeMillis()
             val timeZone = TimeZone.getDefault()
+            val savedAmount = ProgressCalculator.savedAmount(cells)
+            val daysLeft = ProgressCalculator.daysLeft(challenge.createdAt, challenge.durationDays, now, timeZone)
+
+            // Once the last day is over, an unfinished challenge ends and moves to the archive
+            if (daysLeft == 0) {
+                database.challengeDao().update(challenge.copy(status = ChallengeStatus.ENDED))
+                _endedChallenge.value = EndedChallenge(
+                    challenge = challenge,
+                    savedAmount = savedAmount,
+                    percent = ProgressCalculator.completionPercent(savedAmount, challenge.targetAmount)
+                )
+                _activeChallenge.value = null
+                return@launch
+            }
 
             _activeChallenge.value = ActiveChallenge(
                 challenge = challenge,
                 cells = cells,
-                savedAmount = ProgressCalculator.savedAmount(cells),
+                savedAmount = savedAmount,
                 tappedCells = ProgressCalculator.tappedCells(cells),
-                daysLeft = ProgressCalculator.daysLeft(challenge.createdAt, challenge.durationDays, now, timeZone),
+                daysLeft = daysLeft,
                 streak = ProgressCalculator.currentStreak(cells, now, timeZone),
                 tappedToday = ProgressCalculator.tappedToday(cells, now, timeZone)
             )
@@ -104,6 +133,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /** The user closed the celebration dialog with Done. */
     fun completionSeen() {
         _completedChallenge.value = null
+    }
+
+    /** The user closed the "Time's up" dialog. */
+    fun endSeen() {
+        _endedChallenge.value = null
     }
 
     /**
