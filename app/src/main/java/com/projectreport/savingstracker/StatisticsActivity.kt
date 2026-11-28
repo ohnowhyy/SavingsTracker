@@ -2,11 +2,13 @@ package com.projectreport.savingstracker
 
 import android.os.Bundle
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.text.NumberFormat
 
 /** Statistics screen: lifetime totals across all challenges. */
@@ -51,5 +53,30 @@ class StatisticsActivity : AppCompatActivity() {
         // "–" until a challenge has finished, rather than a misleading 0%
         findViewById<TextView>(R.id.textAverage).text =
             statistics.averagePercent?.let { "$it%" } ?: "–"
+
+        showTrend(statistics)
+    }
+
+    /** One row per finished challenge, plus a note about the running one or a hint when there's nothing yet. */
+    private fun showTrend(statistics: StatisticsViewModel.Statistics) {
+        val rows = findViewById<LinearLayout>(R.id.layoutTrendRows)
+        rows.removeAllViews()
+        for (entry in statistics.trend) {
+            val row = layoutInflater.inflate(R.layout.item_trend_row, rows, false)
+            row.findViewById<TextView>(R.id.textTrendName).text = entry.goalName
+            row.findViewById<LinearProgressIndicator>(R.id.progressTrend).progress = entry.percent
+            row.findViewById<TextView>(R.id.textTrendPercent).text = "${entry.percent}%"
+            rows.addView(row)
+        }
+
+        val note = when {
+            statistics.trend.isEmpty() -> "Finish your first challenge to see your completion trend here."
+            statistics.activeGoalName != null ->
+                "${statistics.activeGoalName} is still running, so it isn't in the trend yet."
+            else -> null
+        }
+        val noteText = findViewById<TextView>(R.id.textTrendNote)
+        noteText.text = note
+        noteText.isVisible = note != null
     }
 }
