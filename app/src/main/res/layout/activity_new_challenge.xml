@@ -168,6 +168,25 @@
                     android:text="Descending" />
             </com.google.android.material.chip.ChipGroup>
 
+            <!-- Daily reminder: tapping the field opens a time picker instead of the keyboard -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutReminder"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:hint="Daily reminder"
+                app:helperText="Skipped if you already saved that day">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputReminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <!-- Create button -->
             <Button
                 android:id="@+id/buttonCreate"

@@ -1,5 +1,6 @@
 package com.projectreport.savingstracker
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -22,5 +23,9 @@ data class Challenge(
     val durationDays: Int,
     val distribution: Distribution,
     val createdAt: Long = System.currentTimeMillis(),
-    val status: ChallengeStatus = ChallengeStatus.ACTIVE
+    val status: ChallengeStatus = ChallengeStatus.ACTIVE,
+    // Daily reminder, added in database version 3 (see the migration in AppDatabase).
+    // The column defaults must match the migration: 1140 = 19:00, 1 = on.
+    @ColumnInfo(defaultValue = "1140") val reminderMinutes: Int = ReminderTime.DEFAULT_MINUTES,
+    @ColumnInfo(defaultValue = "1") val reminderEnabled: Boolean = true
 )

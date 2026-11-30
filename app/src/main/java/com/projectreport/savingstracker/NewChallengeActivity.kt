@@ -12,10 +12,14 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.timepicker.MaterialTimePicker
 import kotlinx.coroutines.launch
 
 /** Screen where the user sets up a new savings challenge. */
 class NewChallengeActivity : AppCompatActivity() {
+
+    // The chosen reminder time, in minutes after midnight
+    private var reminderMinutes = ReminderTime.DEFAULT_MINUTES
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,9 +30,44 @@ class NewChallengeActivity : AppCompatActivity() {
         // The back arrow in the app bar closes this screen and returns to Home
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
 
+        // Keep the chosen time when the screen is rotated
+        reminderMinutes = savedInstanceState?.getInt(KEY_REMINDER_MINUTES) ?: ReminderTime.DEFAULT_MINUTES
+        showReminderTime()
+
+        // Tapping the reminder field opens the time picker (only one at a time)
+        findViewById<TextInputEditText>(R.id.inputReminder).setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(PICKER_TAG) == null) {
+                val picker = ReminderTime.createPicker(this, reminderMinutes)
+                listenTo(picker)
+                picker.show(supportFragmentManager, PICKER_TAG)
+            }
+        }
+
+        // After a rotation, Android brings an open picker back by itself, but without its listener
+        (supportFragmentManager.findFragmentByTag(PICKER_TAG) as? MaterialTimePicker)?.let { listenTo(it) }
+
         findViewById<Button>(R.id.buttonCreate).setOnClickListener {
             onCreateClicked()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_REMINDER_MINUTES, reminderMinutes)
+    }
+
+    /** When the user presses OK in the picker, remember the time and show it in the field. */
+    private fun listenTo(picker: MaterialTimePicker) {
+        picker.addOnPositiveButtonClickListener {
+            reminderMinutes = ReminderTime.minutesOf(picker)
+            showReminderTime()
+        }
+    }
+
+    /** Shows the chosen reminder time in the field. */
+    private fun showReminderTime() {
+        findViewById<TextInputEditText>(R.id.inputReminder)
+            .setText(ReminderTime.format(this, reminderMinutes))
     }
 
     /** Reads the form, checks it, and saves the challenge and its grid if everything is valid. */
@@ -70,7 +109,8 @@ class NewChallengeActivity : AppCompatActivity() {
             targetAmount = targetText.toInt(),
             maxPerDay = maxPerDayText.toInt(),
             durationDays = durationDays,
-            distribution = distribution
+            distribution = distribution,
+            reminderMinutes = reminderMinutes
         )
 
         // Work out the amount for every cell of the grid
@@ -107,5 +147,10 @@ class NewChallengeActivity : AppCompatActivity() {
             Toast.makeText(this@NewChallengeActivity, message, Toast.LENGTH_SHORT).show()
             finish()
         }
+    }
+
+    companion object {
+        private const val KEY_REMINDER_MINUTES = "reminderMinutes"
+        private const val PICKER_TAG = "reminderPicker"
     }
 }
