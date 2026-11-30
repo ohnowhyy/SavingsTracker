@@ -5,6 +5,7 @@ import android.text.format.DateFormat
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import java.util.Calendar
+import java.util.TimeZone
 
 /** The daily reminder time, stored as minutes after midnight (19:00 = 1140). */
 object ReminderTime {
@@ -32,4 +33,21 @@ object ReminderTime {
 
     /** The time picked in the picker, in minutes after midnight. */
     fun minutesOf(picker: MaterialTimePicker): Int = picker.hour * 60 + picker.minute
+
+    /**
+     * How long until the reminder time next comes round, from now.
+     * Today if that time is still ahead, otherwise tomorrow. Adding a calendar day
+     * (not 24 hours) keeps it at the same clock time when summer time starts or ends.
+     */
+    fun millisUntilNext(minutes: Int, now: Long, timeZone: TimeZone): Long {
+        val next = Calendar.getInstance(timeZone).apply {
+            timeInMillis = now
+            set(Calendar.HOUR_OF_DAY, minutes / 60)
+            set(Calendar.MINUTE, minutes % 60)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= now) add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return next.timeInMillis - now
+    }
 }

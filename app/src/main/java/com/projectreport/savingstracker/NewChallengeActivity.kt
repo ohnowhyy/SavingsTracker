@@ -151,6 +151,11 @@ class NewChallengeActivity : AppCompatActivity() {
                 }
             }
 
+            // Book the first reminder (7c-2 adds the permission question here)
+            if (saved && challenge.reminderEnabled) {
+                ReminderScheduler.schedule(this@NewChallengeActivity, challenge.reminderMinutes)
+            }
+
             val message = if (saved) "Challenge created" else "You already have an active challenge"
             Toast.makeText(this@NewChallengeActivity, message, Toast.LENGTH_SHORT).show()
             finish()
