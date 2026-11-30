@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The ⋮ menu in Home's app bar. Only shown while a challenge is active. -->
+<!-- Home's app bar actions. Only shown while a challenge is active. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- Always visible as an icon: the bell shows whether the reminder is on -->
+    <item
+        android:id="@+id/actionReminder"
+        android:icon="@drawable/ic_reminder_on"
+        android:title="Daily reminder"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <!-- Tucked away in the ⋮ menu: rare and can't be undone -->
     <item
         android:id="@+id/actionAbandon"
         android:title="Abandon challenge"

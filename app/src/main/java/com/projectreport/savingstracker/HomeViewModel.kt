@@ -176,4 +176,27 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             load()
         }
     }
+
+    /**
+     * Sets the reminder time and switches the reminder on.
+     * Used both for changing the time and for turning the reminder back on.
+     */
+    fun setReminder(minutes: Int) {
+        val challenge = _activeChallenge.value?.challenge ?: return
+        viewModelScope.launch {
+            database.challengeDao().update(
+                challenge.copy(reminderMinutes = minutes, reminderEnabled = true)
+            )
+            load()
+        }
+    }
+
+    /** Switches the reminder off. The time is kept, so turning it back on starts from it. */
+    fun turnOffReminder() {
+        val challenge = _activeChallenge.value?.challenge ?: return
+        viewModelScope.launch {
+            database.challengeDao().update(challenge.copy(reminderEnabled = false))
+            load()
+        }
+    }
 }

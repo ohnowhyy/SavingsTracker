@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -16,6 +17,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.timepicker.MaterialTimePicker
 
 /** Home screen: shows the active challenge grid, or an invitation to start one. */
 class MainActivity : AppCompatActivity() {
@@ -37,9 +39,13 @@ class MainActivity : AppCompatActivity() {
         )
         setUpBottomNavigation(R.id.navHome)
 
-        // The ⋮ menu in the app bar
+        // The app bar actions: the reminder bell, and Abandon in the ⋮ menu
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                R.id.actionReminder -> {
+                    showReminderDialog()
+                    true
+                }
                 R.id.actionAbandon -> {
                     confirmAbandon()
                     true
@@ -47,6 +53,10 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
+
+        // After a rotation, Android brings an open time picker back by itself, but without its listener
+        (supportFragmentManager.findFragmentByTag(REMINDER_PICKER_TAG) as? MaterialTimePicker)
+            ?.let { listenTo(it) }
 
         // The empty state's button is the only way to start a challenge,
         // so a second one can't be started while one is active
@@ -108,16 +118,28 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialCardView>(R.id.cardSummary).isVisible = active != null
         findViewById<RecyclerView>(R.id.recyclerCells).isVisible = active != null
 
-        // Abandoning only makes sense while a challenge is active
-        findViewById<MaterialToolbar>(R.id.toolbar).menu
-            .findItem(R.id.actionAbandon).isVisible = active != null
+        // The bell and Abandon only make sense while a challenge is active
+        val menu = findViewById<MaterialToolbar>(R.id.toolbar).menu
+        val reminderItem = menu.findItem(R.id.actionReminder)
+        reminderItem.isVisible = active != null
+        menu.findItem(R.id.actionAbandon).isVisible = active != null
 
         if (active == null) {
             cellAdapter.submitList(emptyList())
             return
         }
 
+        // Bell or crossed-out bell. The title is what screen readers announce
+        // and what appears when the icon is long-pressed.
         val challenge = active.challenge
+        if (challenge.reminderEnabled) {
+            reminderItem.setIcon(R.drawable.ic_reminder_on)
+            reminderItem.title = "Reminder on at ${ReminderTime.format(this, challenge.reminderMinutes)}"
+        } else {
+            reminderItem.setIcon(R.drawable.ic_reminder_off)
+            reminderItem.title = "Reminder off"
+        }
+
         findViewById<TextView>(R.id.textGoalName).text = challenge.goalName
         findViewById<TextView>(R.id.textDaysLeft).text =
             if (active.daysLeft == 1) "Last day" else "${active.daysLeft} days left"
@@ -154,6 +176,48 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Shows whether the reminder is on and at what time, with buttons to change it. */
+    private fun showReminderDialog() {
+        val challenge = viewModel.activeChallenge.value?.challenge ?: return
+        val time = ReminderTime.format(this, challenge.reminderMinutes)
+        val builder = MaterialAlertDialogBuilder(this)
+
+        if (challenge.reminderEnabled) {
+            builder.setTitle("Daily reminder at $time")
+                .setMessage("You'll get a nudge at this time on days you haven't saved anything yet.")
+                .setPositiveButton("Change time") { _, _ -> pickReminderTime(challenge.reminderMinutes) }
+                .setNegativeButton("Turn off") { _, _ ->
+                    viewModel.turnOffReminder()
+                    Toast.makeText(this, "Reminder turned off", Toast.LENGTH_SHORT).show()
+                }
+                .setNeutralButton("Close", null)
+        } else {
+            // Turning it on goes through the picker, so the user always sees and confirms the time
+            builder.setTitle("Daily reminder is off")
+                .setMessage("Turn it on to get a nudge on days you haven't saved anything yet.")
+                .setPositiveButton("Turn on") { _, _ -> pickReminderTime(challenge.reminderMinutes) }
+                .setNegativeButton("Close", null)
+        }
+        dialog = builder.show()
+    }
+
+    /** Opens the time picker at the given time (only one at a time). */
+    private fun pickReminderTime(minutes: Int) {
+        if (supportFragmentManager.findFragmentByTag(REMINDER_PICKER_TAG) != null) return
+        val picker = ReminderTime.createPicker(this, minutes)
+        listenTo(picker)
+        picker.show(supportFragmentManager, REMINDER_PICKER_TAG)
+    }
+
+    /** When the user presses OK in the picker, save the time and switch the reminder on. */
+    private fun listenTo(picker: MaterialTimePicker) {
+        picker.addOnPositiveButtonClickListener {
+            val minutes = ReminderTime.minutesOf(picker)
+            viewModel.setReminder(minutes)
+            Toast.makeText(this, "Reminder set for ${ReminderTime.format(this, minutes)}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     /** Celebrates a completed challenge, with a way to undo a mistaken last tap. */
     private fun showCompletionDialog(completed: HomeViewModel.CompletedChallenge) {
         dialog = MaterialAlertDialogBuilder(this)
@@ -185,5 +249,9 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         dialog?.dismiss()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val REMINDER_PICKER_TAG = "reminderPicker"
     }
 }
