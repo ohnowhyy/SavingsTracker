@@ -168,14 +168,23 @@
                     android:text="Descending" />
             </com.google.android.material.chip.ChipGroup>
 
-            <!-- Daily reminder: tapping the field opens a time picker instead of the keyboard -->
+            <!-- Daily reminder: on by default, the switch lets users opt out -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchReminder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:checked="true"
+                android:text="Daily reminder" />
+
+            <!-- Reminder time: tapping the field opens a time picker instead of the keyboard -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutReminder"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:hint="Daily reminder"
+                android:layout_marginTop="8dp"
+                android:hint="Reminder time"
                 app:helperText="Skipped if you already saved that day">
 
                 <com.google.android.material.textfield.TextInputEditText

@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.room.withTransaction
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.timepicker.MaterialTimePicker
@@ -33,6 +34,12 @@ class NewChallengeActivity : AppCompatActivity() {
         // Keep the chosen time when the screen is rotated
         reminderMinutes = savedInstanceState?.getInt(KEY_REMINDER_MINUTES) ?: ReminderTime.DEFAULT_MINUTES
         showReminderTime()
+
+        // The time field is greyed out (and can't be tapped) while the reminder is switched off.
+        // This also runs when Android restores the switch after a rotation.
+        findViewById<MaterialSwitch>(R.id.switchReminder).setOnCheckedChangeListener { _, isChecked ->
+            findViewById<TextInputLayout>(R.id.layoutReminder).isEnabled = isChecked
+        }
 
         // Tapping the reminder field opens the time picker (only one at a time)
         findViewById<TextInputEditText>(R.id.inputReminder).setOnClickListener {
@@ -110,7 +117,8 @@ class NewChallengeActivity : AppCompatActivity() {
             maxPerDay = maxPerDayText.toInt(),
             durationDays = durationDays,
             distribution = distribution,
-            reminderMinutes = reminderMinutes
+            reminderMinutes = reminderMinutes,
+            reminderEnabled = findViewById<MaterialSwitch>(R.id.switchReminder).isChecked
         )
 
         // Work out the amount for every cell of the grid
