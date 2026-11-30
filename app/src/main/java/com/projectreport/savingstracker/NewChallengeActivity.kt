@@ -1,11 +1,15 @@
 package com.projectreport.savingstracker
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.room.withTransaction
 import com.google.android.material.appbar.MaterialToolbar
@@ -21,6 +25,13 @@ class NewChallengeActivity : AppCompatActivity() {
 
     // The chosen reminder time, in minutes after midnight
     private var reminderMinutes = ReminderTime.DEFAULT_MINUTES
+
+    // Asks Android 13+ for permission to show notifications. Registered when the screen is created,
+    // so the answer still arrives if the screen is rotated while Android's question is open.
+    private val askForNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+            onNotificationAnswer(allowed)
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -151,15 +162,52 @@ class NewChallengeActivity : AppCompatActivity() {
                 }
             }
 
-            // Book the first reminder (7c-2 adds the permission question here)
-            if (saved && challenge.reminderEnabled) {
-                ReminderScheduler.schedule(this@NewChallengeActivity, challenge.reminderMinutes)
-            }
-
             val message = if (saved) "Challenge created" else "You already have an active challenge"
             Toast.makeText(this@NewChallengeActivity, message, Toast.LENGTH_SHORT).show()
+
+            when {
+                // Nothing to remind about
+                !saved || !challenge.reminderEnabled -> finish()
+
+                // Notifications are allowed (always the case before Android 13, unless switched off)
+                NotificationManagerCompat.from(this@NewChallengeActivity).areNotificationsEnabled() -> {
+                    ReminderScheduler.schedule(this@NewChallengeActivity, challenge.reminderMinutes)
+                    finish()
+                }
+
+                // Android 13+: ask now, right after the user chose a reminder. The answer arrives in onNotificationAnswer
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                    askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+
+                // Older Android with notifications switched off in settings: the reminder can't work
+                else -> {
+                    switchOffReminder()
+                    finish()
+                }
+            }
+        }
+    }
+
+    /** Books the reminder if the user allowed notifications; otherwise saves it as off, so the bell shows it's off. */
+    private fun onNotificationAnswer(allowed: Boolean) {
+        lifecycleScope.launch {
+            if (allowed) {
+                val challenge = AppDatabase.getInstance(this@NewChallengeActivity).challengeDao().getActiveChallenge()
+                if (challenge != null) {
+                    ReminderScheduler.schedule(this@NewChallengeActivity, challenge.reminderMinutes)
+                }
+            } else {
+                switchOffReminder()
+            }
             finish()
         }
+    }
+
+    /** Saves the new challenge's reminder as off. The chosen time is kept for turning it on later. */
+    private suspend fun switchOffReminder() {
+        val dao = AppDatabase.getInstance(this).challengeDao()
+        val challenge = dao.getActiveChallenge() ?: return
+        dao.update(challenge.copy(reminderEnabled = false))
     }
 
     companion object {

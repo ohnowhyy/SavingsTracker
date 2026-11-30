@@ -1,15 +1,21 @@
 package com.projectreport.savingstracker
 
+import android.Manifest
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -28,6 +34,14 @@ class MainActivity : AppCompatActivity() {
 
     /** The dialog currently on screen, if any, so it can be closed when the screen is destroyed. */
     private var dialog: AlertDialog? = null
+
+    // Asks Android 13+ for permission to show notifications when the user turns the reminder on
+    private val askForNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+            val minutes = viewModel.pendingReminderMinutes
+            viewModel.pendingReminderMinutes = null
+            if (allowed && minutes != null) saveReminder(minutes) else onNotificationsDenied()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -209,13 +223,67 @@ class MainActivity : AppCompatActivity() {
         picker.show(supportFragmentManager, REMINDER_PICKER_TAG)
     }
 
-    /** When the user presses OK in the picker, save the time and switch the reminder on. */
+    /** When the user presses OK in the picker, save the time, but only once notifications are allowed. */
     private fun listenTo(picker: MaterialTimePicker) {
         picker.addOnPositiveButtonClickListener {
             val minutes = ReminderTime.minutesOf(picker)
-            viewModel.setReminder(minutes)
-            Toast.makeText(this, "Reminder set for ${ReminderTime.format(this, minutes)}", Toast.LENGTH_SHORT).show()
+            when {
+                NotificationManagerCompat.from(this).areNotificationsEnabled() -> saveReminder(minutes)
+
+                // Android 13+: ask first; the answer arrives in askForNotifications
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                    viewModel.pendingReminderMinutes = minutes
+                    askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+
+                // Older Android with notifications switched off in settings
+                else -> showNotificationsOffDialog()
+            }
         }
+    }
+
+    /** Saves the time, switches the reminder on and confirms it. */
+    private fun saveReminder(minutes: Int) {
+        viewModel.setReminder(minutes)
+        Toast.makeText(this, "Reminder set for ${ReminderTime.format(this, minutes)}", Toast.LENGTH_SHORT).show()
+    }
+
+    /**
+     * The user refused notifications. Right after a first "Don't allow", a short note is enough.
+     * Once Android won't ask anymore, the only way is the app's settings, so offer to open them.
+     */
+    private fun onNotificationsDenied() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        ) {
+            Toast.makeText(this, "Without notifications, the reminder can't be shown", Toast.LENGTH_SHORT).show()
+        } else {
+            showNotificationsOffDialog()
+        }
+    }
+
+    /** Explains why the reminder can't work and offers to open the app's notification settings. */
+    private fun showNotificationsOffDialog() {
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Notifications are off")
+            .setMessage(
+                "Savings Tracker isn't allowed to show notifications, so the reminder can't appear. " +
+                    "You can allow them in the app's settings."
+            )
+            .setNegativeButton("Not now", null)
+            .setPositiveButton("Open settings") { _, _ -> openNotificationSettings() }
+            .show()
+    }
+
+    /** Opens this app's notification settings (on Android 7, the general app info page). */
+    private fun openNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+        }
+        startActivity(intent)
     }
 
     /** Celebrates a completed challenge, with a way to undo a mistaken last tap. */

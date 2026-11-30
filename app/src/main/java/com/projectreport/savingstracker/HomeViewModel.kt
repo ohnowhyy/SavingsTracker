@@ -68,6 +68,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
      */
     val endedChallenge: LiveData<EndedChallenge?> = _endedChallenge
 
+    /**
+     * A time the user picked while Android was asking for notification permission.
+     * Kept here (not in the screen) so it survives a rotation while Android's question is open.
+     */
+    var pendingReminderMinutes: Int? = null
+
     /** Loads the active challenge and its cells from the database and works out the progress. */
     fun load() {
         viewModelScope.launch {
