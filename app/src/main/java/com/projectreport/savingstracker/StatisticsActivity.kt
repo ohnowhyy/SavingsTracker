@@ -38,7 +38,7 @@ class StatisticsActivity : AppCompatActivity() {
     }
 
     /** Fills in the tiles, or shows the message when there are no challenges yet. */
-    private fun showStatistics(statistics: StatisticsViewModel.Statistics?) {
+    private fun showStatistics(statistics: StatisticsCalculator.Statistics?) {
         findViewById<View>(R.id.scrollStatistics).isVisible = statistics != null
         findViewById<View>(R.id.textStatisticsEmpty).isVisible = statistics == null
         if (statistics == null) return
@@ -58,7 +58,7 @@ class StatisticsActivity : AppCompatActivity() {
     }
 
     /** One row per finished challenge, plus a note about the running one or a hint when there's nothing yet. */
-    private fun showTrend(statistics: StatisticsViewModel.Statistics) {
+    private fun showTrend(statistics: StatisticsCalculator.Statistics) {
         val rows = findViewById<LinearLayout>(R.id.layoutTrendRows)
         rows.removeAllViews()
         for (entry in statistics.trend) {
