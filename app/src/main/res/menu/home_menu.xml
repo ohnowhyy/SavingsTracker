@@ -7,14 +7,14 @@
     <item
         android:id="@+id/actionReminder"
         android:icon="@drawable/ic_reminder_on"
-        android:title="Daily reminder"
+        android:title="@string/common_daily_reminder"
         android:visible="false"
         app:showAsAction="always" />
 
     <!-- Tucked away in the ⋮ menu: rare and can't be undone -->
     <item
         android:id="@+id/actionAbandon"
-        android:title="Abandon challenge"
+        android:title="@string/home_action_abandon"
         android:visible="false"
         app:showAsAction="never" />
 </menu>

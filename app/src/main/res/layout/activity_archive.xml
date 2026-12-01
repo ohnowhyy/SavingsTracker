@@ -20,7 +20,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Archive" />
+            app:title="@string/archive_title" />
 
         <!-- The list of past challenges, or a short message when there are none yet -->
         <FrameLayout
@@ -43,7 +43,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:padding="16dp"
-                android:text="Finished and abandoned challenges will appear here."
+                android:text="@string/archive_empty"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="?android:attr/textColorSecondary"
                 android:visibility="gone" />

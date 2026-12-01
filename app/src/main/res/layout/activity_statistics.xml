@@ -20,7 +20,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Statistics" />
+            app:title="@string/statistics_title" />
 
         <!-- The statistics, or a short message when there are no challenges yet -->
         <FrameLayout
@@ -67,7 +67,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:gravity="center"
-                                android:text="Total saved across all challenges"
+                                android:text="@string/statistics_label_total_saved"
                                 android:textAllCaps="true"
                                 android:textAppearance="?attr/textAppearanceLabelSmall"
                                 android:textColor="?android:attr/textColorSecondary" />
@@ -107,7 +107,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
                                     android:gravity="center"
-                                    android:text="Best streak"
+                                    android:text="@string/statistics_label_best_streak"
                                     android:textAllCaps="true"
                                     android:textAppearance="?attr/textAppearanceLabelSmall"
                                     android:textColor="?android:attr/textColorSecondary" />
@@ -140,7 +140,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
                                     android:gravity="center"
-                                    android:text="Avg completion"
+                                    android:text="@string/statistics_label_average"
                                     android:textAllCaps="true"
                                     android:textAppearance="?attr/textAppearanceLabelSmall"
                                     android:textColor="?android:attr/textColorSecondary" />
@@ -164,7 +164,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Completion rate trend"
+                                android:text="@string/statistics_label_trend"
                                 android:textAppearance="?attr/textAppearanceTitleMedium" />
 
                             <!-- The rows are added in code, one per finished challenge -->
@@ -196,7 +196,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:padding="16dp"
-                android:text="Your statistics will appear here once you have started a challenge."
+                android:text="@string/statistics_empty"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="?android:attr/textColorSecondary"
                 android:visibility="gone" />

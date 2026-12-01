@@ -5,15 +5,15 @@
     <item
         android:id="@+id/navHome"
         android:icon="@drawable/ic_nav_home"
-        android:title="Home" />
+        android:title="@string/nav_home" />
 
     <item
         android:id="@+id/navArchive"
         android:icon="@drawable/ic_nav_archive"
-        android:title="Archive" />
+        android:title="@string/nav_archive" />
 
     <item
         android:id="@+id/navStats"
         android:icon="@drawable/ic_nav_stats"
-        android:title="Stats" />
+        android:title="@string/nav_stats" />
 </menu>

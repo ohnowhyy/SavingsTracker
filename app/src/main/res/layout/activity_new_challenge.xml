@@ -11,9 +11,9 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationContentDescription="Back"
+        app:navigationContentDescription="@string/common_back"
         app:navigationIcon="?attr/homeAsUpIndicator"
-        app:title="New challenge" />
+        app:title="@string/new_challenge_title" />
 
     <!-- Only the form scrolls; the app bar stays in place -->
     <ScrollView
@@ -35,7 +35,7 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Goal name">
+                android:hint="@string/new_challenge_hint_goal_name">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/inputGoalName"
@@ -51,8 +51,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="Savings target"
-                app:suffixText="€">
+                android:hint="@string/new_challenge_hint_target"
+                app:suffixText="@string/common_euro_sign">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/inputTarget"
@@ -69,8 +69,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="Maximum per day"
-                app:suffixText="€">
+                android:hint="@string/new_challenge_hint_max_per_day"
+                app:suffixText="@string/common_euro_sign">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/inputMaxPerDay"
@@ -85,7 +85,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Duration" />
+                android:text="@string/new_challenge_label_duration" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupDuration"
@@ -99,7 +99,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="10 days" />
+                    android:text="@string/new_challenge_duration_10" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip30"
@@ -107,21 +107,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="30 days" />
+                    android:text="@string/new_challenge_duration_30" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip50"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="50 days" />
+                    android:text="@string/new_challenge_duration_50" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip100"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="100 days" />
+                    android:text="@string/new_challenge_duration_100" />
             </com.google.android.material.chip.ChipGroup>
 
             <!-- Distribution -->
@@ -129,7 +129,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Distribution" />
+                android:text="@string/new_challenge_label_distribution" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupDistribution"
@@ -144,28 +144,28 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Random" />
+                    android:text="@string/new_challenge_distribution_random" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipFixed"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Fixed" />
+                    android:text="@string/new_challenge_distribution_fixed" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipAscending"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ascending" />
+                    android:text="@string/new_challenge_distribution_ascending" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipDescending"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Descending" />
+                    android:text="@string/new_challenge_distribution_descending" />
             </com.google.android.material.chip.ChipGroup>
 
             <!-- Daily reminder: on by default, the switch lets users opt out -->
@@ -175,7 +175,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:checked="true"
-                android:text="Daily reminder" />
+                android:text="@string/common_daily_reminder" />
 
             <!-- Reminder time: tapping the field opens a time picker instead of the keyboard -->
             <com.google.android.material.textfield.TextInputLayout
@@ -184,8 +184,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="Reminder time"
-                app:helperText="Skipped if you already saved that day">
+                android:hint="@string/new_challenge_hint_reminder_time"
+                app:helperText="@string/new_challenge_helper_reminder">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/inputReminder"
@@ -202,7 +202,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:text="Create challenge" />
+                android:text="@string/new_challenge_button_create" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

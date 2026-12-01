@@ -52,7 +52,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="No active challenge"
+                        android:text="@string/home_empty_title"
                         android:textAppearance="?attr/textAppearanceTitleLarge" />
 
                     <TextView
@@ -61,7 +61,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:gravity="center"
-                        android:text="Set a savings target, pick a duration, and the app builds your grid. Tap a cell each day to mark what you have put aside."
+                        android:text="@string/home_empty_message_first"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?android:attr/textColorSecondary" />
 
@@ -80,7 +80,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="24dp"
-                        android:text="Start your first challenge" />
+                        android:text="@string/home_button_start_first" />
                 </LinearLayout>
 
                 <!-- Summary of the active challenge: name, days left, saved vs target -->

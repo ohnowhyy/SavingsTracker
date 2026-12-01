@@ -1,3 +1,50 @@
 <resources>
     <string name="app_name">Savings Tracker</string>
+
+    <!-- Shared by several screens -->
+    <string name="common_back">Back</string>
+    <string name="common_euro_sign">€</string>
+    <string name="common_daily_reminder">Daily reminder</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_archive">Archive</string>
+    <string name="nav_stats">Stats</string>
+
+    <!-- Home -->
+    <string name="home_empty_title">No active challenge</string>
+    <string name="home_empty_message_first">Set a savings target, pick a duration, and the app builds your grid. Tap a cell each day to mark what you have put aside.</string>
+    <string name="home_button_start_first">Start your first challenge</string>
+    <string name="home_action_abandon">Abandon challenge</string>
+
+    <!-- New challenge -->
+    <string name="new_challenge_title">New challenge</string>
+    <string name="new_challenge_hint_goal_name">Goal name</string>
+    <string name="new_challenge_hint_target">Savings target</string>
+    <string name="new_challenge_hint_max_per_day">Maximum per day</string>
+    <string name="new_challenge_label_duration">Duration</string>
+    <string name="new_challenge_duration_10">10 days</string>
+    <string name="new_challenge_duration_30">30 days</string>
+    <string name="new_challenge_duration_50">50 days</string>
+    <string name="new_challenge_duration_100">100 days</string>
+    <string name="new_challenge_label_distribution">Distribution</string>
+    <string name="new_challenge_distribution_random">Random</string>
+    <string name="new_challenge_distribution_fixed">Fixed</string>
+    <string name="new_challenge_distribution_ascending">Ascending</string>
+    <string name="new_challenge_distribution_descending">Descending</string>
+    <string name="new_challenge_hint_reminder_time">Reminder time</string>
+    <string name="new_challenge_helper_reminder">Skipped if you already saved that day</string>
+    <string name="new_challenge_button_create">Create challenge</string>
+
+    <!-- Archive -->
+    <string name="archive_title">Archive</string>
+    <string name="archive_empty">Finished and abandoned challenges will appear here.</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Statistics</string>
+    <string name="statistics_label_total_saved">Total saved across all challenges</string>
+    <string name="statistics_label_best_streak">Best streak</string>
+    <string name="statistics_label_average">Avg completion</string>
+    <string name="statistics_label_trend">Completion rate trend</string>
+    <string name="statistics_empty">Your statistics will appear here once you have started a challenge.</string>
 </resources>
