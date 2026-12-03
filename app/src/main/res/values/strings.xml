@@ -5,6 +5,15 @@
     <string name="common_back">Back</string>
     <string name="common_euro_sign">€</string>
     <string name="common_daily_reminder">Daily reminder</string>
+    <string name="common_euro_amount">€%1$d</string>
+    <string name="common_percent">%1$d%%</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
+    <string name="common_ok">OK</string>
+    <plurals name="common_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
@@ -16,6 +25,52 @@
     <string name="home_empty_message_first">Set a savings target, pick a duration, and the app builds your grid. Tap a cell each day to mark what you have put aside.</string>
     <string name="home_button_start_first">Start your first challenge</string>
     <string name="home_action_abandon">Abandon challenge</string>
+    <string name="home_empty_message_returning">Ready for the next one? Start a new challenge, or look back at how you did in the Archive.</string>
+    <string name="home_button_start_next">Start a new challenge</string>
+    <string name="home_last_day">Last day</string>
+    <plurals name="home_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <string name="home_saved">€%1$d saved</string>
+    <string name="home_of_target">of €%1$d</string>
+    <string name="home_cells">%1$d of %2$d cells</string>
+    <string name="home_streak_start">Start your streak today</string>
+    <string name="home_streak">%1$d day streak</string>
+    <string name="home_streak_at_risk">%1$d day streak · save today to keep it</string>
+
+    <!-- Home: abandon, completion and time's up dialogs -->
+    <string name="home_abandon_title">Abandon %1$s?</string>
+    <string name="home_abandon_message">It moves to your archive with €%1$d of €%2$d saved. This can\'t be undone.</string>
+    <string name="home_abandon_confirm">Abandon</string>
+    <string name="home_completed_title">You did it!</string>
+    <string name="home_completed_message">%1$s: €%2$d saved. You\'ll find it in your archive.</string>
+    <string name="home_completed_undo">Undo</string>
+    <string name="home_completed_done">Done</string>
+    <string name="home_ended_title">Time\'s up for %1$s</string>
+    <string name="home_ended_message">You saved €%1$d of €%2$d (%3$d%%). You\'ll find it in your archive.</string>
+
+    <!-- Daily reminder: the bell, its dialogs and the notification -->
+    <string name="reminder_bell_on">Reminder on at %1$s</string>
+    <string name="reminder_bell_off">Reminder off</string>
+    <string name="reminder_dialog_on_title">Daily reminder at %1$s</string>
+    <string name="reminder_dialog_on_message">You\'ll get a nudge at this time on days you haven\'t saved anything yet.</string>
+    <string name="reminder_change_time">Change time</string>
+    <string name="reminder_turn_off">Turn off</string>
+    <string name="reminder_turned_off">Reminder turned off</string>
+    <string name="reminder_dialog_off_title">Daily reminder is off</string>
+    <string name="reminder_dialog_off_message">Turn it on to get a nudge on days you haven\'t saved anything yet.</string>
+    <string name="reminder_turn_on">Turn on</string>
+    <string name="reminder_set">Reminder set for %1$s</string>
+    <string name="reminder_needs_notifications">Without notifications, the reminder can\'t be shown</string>
+    <string name="reminder_notifications_off_title">Notifications are off</string>
+    <string name="reminder_notifications_off_message">Savings Tracker isn\'t allowed to show notifications, so the reminder can\'t appear. You can allow them in the app\'s settings.</string>
+    <string name="reminder_not_now">Not now</string>
+    <string name="reminder_open_settings">Open settings</string>
+    <string name="reminder_notification_title">Time to save</string>
+    <string name="reminder_notification_start_streak">Tap a cell for %1$s to start your streak.</string>
+    <string name="reminder_notification_keep_streak">Tap a cell for %1$s to keep your %2$d-day streak.</string>
+    <string name="reminder_channel_description">A daily nudge to save, on days you haven\'t saved yet</string>
 
     <!-- New challenge -->
     <string name="new_challenge_title">New challenge</string>
@@ -35,10 +90,19 @@
     <string name="new_challenge_hint_reminder_time">Reminder time</string>
     <string name="new_challenge_helper_reminder">Skipped if you already saved that day</string>
     <string name="new_challenge_button_create">Create challenge</string>
+    <string name="new_challenge_created">Challenge created</string>
+    <string name="new_challenge_already_active">You already have an active challenge</string>
 
     <!-- Archive -->
     <string name="archive_title">Archive</string>
     <string name="archive_empty">Finished and abandoned challenges will appear here.</string>
+    <string name="archive_details_target">€%1$d target</string>
+    <string name="archive_result_abandoned">Abandoned · %1$d%%</string>
+    <string name="archive_result_ended">Time\'s up · %1$d%%</string>
+    <string name="archive_date_range">%1$s – %2$s</string>
+    <string name="archive_nothing_saved">nothing saved</string>
+    <string name="archive_saved_on_days">saved on %1$d of %2$d days</string>
+    <string name="archive_best_streak">best streak %1$s</string>
 
     <!-- Statistics -->
     <string name="statistics_title">Statistics</string>
@@ -47,4 +111,8 @@
     <string name="statistics_label_average">Avg completion</string>
     <string name="statistics_label_trend">Completion rate trend</string>
     <string name="statistics_empty">Your statistics will appear here once you have started a challenge.</string>
+    <string name="statistics_total">€%1$s</string>
+    <string name="statistics_no_average">–</string>
+    <string name="statistics_trend_first">Finish your first challenge to see your completion trend here.</string>
+    <string name="statistics_trend_running">%1$s is still running, so it isn\'t in the trend yet.</string>
 </resources>

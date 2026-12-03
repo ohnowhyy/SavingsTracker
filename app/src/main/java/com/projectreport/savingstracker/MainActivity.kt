@@ -109,14 +109,9 @@ class MainActivity : AppCompatActivity() {
         // Returning users get a different invitation than first-time users
         viewModel.hasPastChallenges.observe(this) { hasPast ->
             findViewById<TextView>(R.id.textEmptyMessage).text =
-                if (hasPast) {
-                    "Ready for the next one? Start a new challenge, or look back at how you did in the Archive."
-                } else {
-                    "Set a savings target, pick a duration, and the app builds your grid. " +
-                        "Tap a cell each day to mark what you have put aside."
-                }
+                getString(if (hasPast) R.string.home_empty_message_returning else R.string.home_empty_message_first)
             findViewById<Button>(R.id.buttonStartChallenge).text =
-                if (hasPast) "Start a new challenge" else "Start your first challenge"
+                getString(if (hasPast) R.string.home_button_start_next else R.string.home_button_start_first)
         }
     }
 
@@ -148,24 +143,29 @@ class MainActivity : AppCompatActivity() {
         val challenge = active.challenge
         if (challenge.reminderEnabled) {
             reminderItem.setIcon(R.drawable.ic_reminder_on)
-            reminderItem.title = "Reminder on at ${ReminderTime.format(this, challenge.reminderMinutes)}"
+            reminderItem.title = getString(R.string.reminder_bell_on, ReminderTime.format(this, challenge.reminderMinutes))
         } else {
             reminderItem.setIcon(R.drawable.ic_reminder_off)
-            reminderItem.title = "Reminder off"
+            reminderItem.title = getString(R.string.reminder_bell_off)
         }
 
         findViewById<TextView>(R.id.textGoalName).text = challenge.goalName
         findViewById<TextView>(R.id.textDaysLeft).text =
-            if (active.daysLeft == 1) "Last day" else "${active.daysLeft} days left"
-        findViewById<TextView>(R.id.textSaved).text = "€${active.savedAmount} saved"
-        findViewById<TextView>(R.id.textTarget).text = "of €${challenge.targetAmount}"
-        findViewById<TextView>(R.id.textCells).text = "${active.tappedCells} of ${active.cells.size} cells"
+            if (active.daysLeft == 1) {
+                getString(R.string.home_last_day)
+            } else {
+                resources.getQuantityString(R.plurals.home_days_left, active.daysLeft, active.daysLeft)
+            }
+        findViewById<TextView>(R.id.textSaved).text = getString(R.string.home_saved, active.savedAmount)
+        findViewById<TextView>(R.id.textTarget).text = getString(R.string.home_of_target, challenge.targetAmount)
+        findViewById<TextView>(R.id.textCells).text =
+            getString(R.string.home_cells, active.tappedCells, active.cells.size)
 
         // The streak, with a nudge when nothing has been saved yet today
         findViewById<TextView>(R.id.textStreak).text = when {
-            active.streak == 0 -> "Start your streak today"
-            active.tappedToday -> "${active.streak} day streak"
-            else -> "${active.streak} day streak · save today to keep it"
+            active.streak == 0 -> getString(R.string.home_streak_start)
+            active.tappedToday -> getString(R.string.home_streak, active.streak)
+            else -> getString(R.string.home_streak_at_risk, active.streak)
         }
 
         // The bar runs from 0 to the target, so it fills up in euros
@@ -180,13 +180,12 @@ class MainActivity : AppCompatActivity() {
     private fun confirmAbandon() {
         val active = viewModel.activeChallenge.value ?: return
         dialog = MaterialAlertDialogBuilder(this)
-            .setTitle("Abandon ${active.challenge.goalName}?")
+            .setTitle(getString(R.string.home_abandon_title, active.challenge.goalName))
             .setMessage(
-                "It moves to your archive with €${active.savedAmount} of " +
-                    "€${active.challenge.targetAmount} saved. This can't be undone."
+                getString(R.string.home_abandon_message, active.savedAmount, active.challenge.targetAmount)
             )
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Abandon") { _, _ -> viewModel.abandonChallenge() }
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.home_abandon_confirm) { _, _ -> viewModel.abandonChallenge() }
             .show()
     }
 
@@ -197,20 +196,20 @@ class MainActivity : AppCompatActivity() {
         val builder = MaterialAlertDialogBuilder(this)
 
         if (challenge.reminderEnabled) {
-            builder.setTitle("Daily reminder at $time")
-                .setMessage("You'll get a nudge at this time on days you haven't saved anything yet.")
-                .setPositiveButton("Change time") { _, _ -> pickReminderTime(challenge.reminderMinutes) }
-                .setNegativeButton("Turn off") { _, _ ->
+            builder.setTitle(getString(R.string.reminder_dialog_on_title, time))
+                .setMessage(R.string.reminder_dialog_on_message)
+                .setPositiveButton(R.string.reminder_change_time) { _, _ -> pickReminderTime(challenge.reminderMinutes) }
+                .setNegativeButton(R.string.reminder_turn_off) { _, _ ->
                     viewModel.turnOffReminder()
-                    Toast.makeText(this, "Reminder turned off", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.reminder_turned_off, Toast.LENGTH_SHORT).show()
                 }
-                .setNeutralButton("Close", null)
+                .setNeutralButton(R.string.common_close, null)
         } else {
             // Turning it on goes through the picker, so the user always sees and confirms the time
-            builder.setTitle("Daily reminder is off")
-                .setMessage("Turn it on to get a nudge on days you haven't saved anything yet.")
-                .setPositiveButton("Turn on") { _, _ -> pickReminderTime(challenge.reminderMinutes) }
-                .setNegativeButton("Close", null)
+            builder.setTitle(R.string.reminder_dialog_off_title)
+                .setMessage(R.string.reminder_dialog_off_message)
+                .setPositiveButton(R.string.reminder_turn_on) { _, _ -> pickReminderTime(challenge.reminderMinutes) }
+                .setNegativeButton(R.string.common_close, null)
         }
         dialog = builder.show()
     }
@@ -245,7 +244,11 @@ class MainActivity : AppCompatActivity() {
     /** Saves the time, switches the reminder on and confirms it. */
     private fun saveReminder(minutes: Int) {
         viewModel.setReminder(minutes)
-        Toast.makeText(this, "Reminder set for ${ReminderTime.format(this, minutes)}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            this,
+            getString(R.string.reminder_set, ReminderTime.format(this, minutes)),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     /**
@@ -256,7 +259,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         ) {
-            Toast.makeText(this, "Without notifications, the reminder can't be shown", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.reminder_needs_notifications, Toast.LENGTH_SHORT).show()
         } else {
             showNotificationsOffDialog()
         }
@@ -265,13 +268,10 @@ class MainActivity : AppCompatActivity() {
     /** Explains why the reminder can't work and offers to open the app's notification settings. */
     private fun showNotificationsOffDialog() {
         dialog = MaterialAlertDialogBuilder(this)
-            .setTitle("Notifications are off")
-            .setMessage(
-                "Savings Tracker isn't allowed to show notifications, so the reminder can't appear. " +
-                    "You can allow them in the app's settings."
-            )
-            .setNegativeButton("Not now", null)
-            .setPositiveButton("Open settings") { _, _ -> openNotificationSettings() }
+            .setTitle(R.string.reminder_notifications_off_title)
+            .setMessage(R.string.reminder_notifications_off_message)
+            .setNegativeButton(R.string.reminder_not_now, null)
+            .setPositiveButton(R.string.reminder_open_settings) { _, _ -> openNotificationSettings() }
             .show()
     }
 
@@ -289,27 +289,30 @@ class MainActivity : AppCompatActivity() {
     /** Celebrates a completed challenge, with a way to undo a mistaken last tap. */
     private fun showCompletionDialog(completed: HomeViewModel.CompletedChallenge) {
         dialog = MaterialAlertDialogBuilder(this)
-            .setTitle("You did it!")
+            .setTitle(R.string.home_completed_title)
             .setMessage(
-                "${completed.challenge.goalName}: €${completed.savedAmount} saved. " +
-                    "You'll find it in your archive."
+                getString(R.string.home_completed_message, completed.challenge.goalName, completed.savedAmount)
             )
             .setCancelable(false)
-            .setNegativeButton("Undo") { _, _ -> viewModel.undoCompletion() }
-            .setPositiveButton("Done") { _, _ -> viewModel.completionSeen() }
+            .setNegativeButton(R.string.home_completed_undo) { _, _ -> viewModel.undoCompletion() }
+            .setPositiveButton(R.string.home_completed_done) { _, _ -> viewModel.completionSeen() }
             .show()
     }
 
     /** Shows the result of a challenge that ran out of time, as a result rather than a failure. */
     private fun showEndedDialog(ended: HomeViewModel.EndedChallenge) {
         dialog = MaterialAlertDialogBuilder(this)
-            .setTitle("Time's up for ${ended.challenge.goalName}")
+            .setTitle(getString(R.string.home_ended_title, ended.challenge.goalName))
             .setMessage(
-                "You saved €${ended.savedAmount} of €${ended.challenge.targetAmount} " +
-                    "(${ended.percent}%). You'll find it in your archive."
+                getString(
+                    R.string.home_ended_message,
+                    ended.savedAmount,
+                    ended.challenge.targetAmount,
+                    ended.percent
+                )
             )
             .setCancelable(false)
-            .setPositiveButton("OK") { _, _ -> viewModel.endSeen() }
+            .setPositiveButton(R.string.common_ok) { _, _ -> viewModel.endSeen() }
             .show()
     }
 

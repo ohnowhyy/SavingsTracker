@@ -162,7 +162,7 @@ class NewChallengeActivity : AppCompatActivity() {
                 }
             }
 
-            val message = if (saved) "Challenge created" else "You already have an active challenge"
+            val message = if (saved) R.string.new_challenge_created else R.string.new_challenge_already_active
             Toast.makeText(this@NewChallengeActivity, message, Toast.LENGTH_SHORT).show()
 
             when {

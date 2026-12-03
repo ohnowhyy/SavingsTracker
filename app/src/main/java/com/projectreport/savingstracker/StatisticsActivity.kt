@@ -45,14 +45,15 @@ class StatisticsActivity : AppCompatActivity() {
 
         // Thousands separators in the phone's style, e.g. "€1,610"
         val total = NumberFormat.getIntegerInstance().format(statistics.totalSaved)
-        findViewById<TextView>(R.id.textTotalSaved).text = "€$total"
+        findViewById<TextView>(R.id.textTotalSaved).text = getString(R.string.statistics_total, total)
 
         findViewById<TextView>(R.id.textBestStreak).text =
-            if (statistics.bestStreak == 1) "1 day" else "${statistics.bestStreak} days"
+            resources.getQuantityString(R.plurals.common_days, statistics.bestStreak, statistics.bestStreak)
 
         // "–" until a challenge has finished, rather than a misleading 0%
         findViewById<TextView>(R.id.textAverage).text =
-            statistics.averagePercent?.let { "$it%" } ?: "–"
+            statistics.averagePercent?.let { getString(R.string.common_percent, it) }
+                ?: getString(R.string.statistics_no_average)
 
         showTrend(statistics)
     }
@@ -65,14 +66,14 @@ class StatisticsActivity : AppCompatActivity() {
             val row = layoutInflater.inflate(R.layout.item_trend_row, rows, false)
             row.findViewById<TextView>(R.id.textTrendName).text = entry.goalName
             row.findViewById<LinearProgressIndicator>(R.id.progressTrend).progress = entry.percent
-            row.findViewById<TextView>(R.id.textTrendPercent).text = "${entry.percent}%"
+            row.findViewById<TextView>(R.id.textTrendPercent).text = getString(R.string.common_percent, entry.percent)
             rows.addView(row)
         }
 
         val note = when {
-            statistics.trend.isEmpty() -> "Finish your first challenge to see your completion trend here."
+            statistics.trend.isEmpty() -> getString(R.string.statistics_trend_first)
             statistics.activeGoalName != null ->
-                "${statistics.activeGoalName} is still running, so it isn't in the trend yet."
+                getString(R.string.statistics_trend_running, statistics.activeGoalName)
             else -> null
         }
         val noteText = findViewById<TextView>(R.id.textTrendNote)

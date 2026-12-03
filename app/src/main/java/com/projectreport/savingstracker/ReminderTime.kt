@@ -28,7 +28,7 @@ object ReminderTime {
             .setTimeFormat(if (DateFormat.is24HourFormat(context)) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H)
             .setHour(minutes / 60)
             .setMinute(minutes % 60)
-            .setTitleText("Daily reminder")
+            .setTitleText(context.getString(R.string.common_daily_reminder))
             .build()
 
     /** The time picked in the picker, in minutes after midnight. */

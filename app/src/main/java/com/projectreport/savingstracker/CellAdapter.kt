@@ -33,7 +33,7 @@ class CellAdapter(
         val cell = getItem(position)
         val text = holder.amountText
 
-        text.text = "€${cell.amount}"
+        text.text = text.context.getString(R.string.common_euro_amount, cell.amount)
 
         // Tapped cells are filled with the theme's main colour, untapped ones stay grey
         if (cell.isTapped) {

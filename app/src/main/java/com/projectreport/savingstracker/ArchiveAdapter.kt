@@ -1,5 +1,6 @@
 package com.projectreport.savingstracker
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,37 +34,46 @@ class ArchiveAdapter :
     override fun onBindViewHolder(holder: ArchiveViewHolder, position: Int) {
         val item = getItem(position)
         val challenge = item.challenge
+        // The card's context, to read texts from strings.xml
+        val context = holder.itemView.context
 
         holder.goalNameText.text = challenge.goalName
         // This line shares its row with the pill, so it may have to wrap even inside a piece
-        holder.detailsText.text = joinWithDots("${challenge.durationDays} days", "€${challenge.targetAmount} target")
-        holder.resultText.text = resultLabel(challenge.status, item.percent)
-        holder.habitText.text = habitLine(item)
+        holder.detailsText.text = joinWithDots(
+            days(context, challenge.durationDays),
+            context.getString(R.string.archive_details_target, challenge.targetAmount)
+        )
+        holder.resultText.text = resultLabel(context, challenge.status, item.percent)
+        holder.habitText.text = habitLine(context, item)
     }
 
     /**
      * The text of the result pill. Completed challenges just show 100%;
      * the others say how they ended, so an abandoned challenge is never mistaken for a finished one.
      */
-    private fun resultLabel(status: ChallengeStatus, percent: Int): String = when (status) {
-        ChallengeStatus.COMPLETED -> "100%"
-        ChallengeStatus.ABANDONED -> "Abandoned · $percent%"
-        ChallengeStatus.ENDED -> "Time's up · $percent%"
-        ChallengeStatus.ACTIVE -> "$percent%"
+    private fun resultLabel(context: Context, status: ChallengeStatus, percent: Int): String = when (status) {
+        ChallengeStatus.COMPLETED, ChallengeStatus.ACTIVE -> context.getString(R.string.common_percent, percent)
+        ChallengeStatus.ABANDONED -> context.getString(R.string.archive_result_abandoned, percent)
+        ChallengeStatus.ENDED -> context.getString(R.string.archive_result_ended, percent)
     }
 
     /** When the challenge ran, and how consistently the user saved during it. */
-    private fun habitLine(item: ArchiveViewModel.ArchivedChallenge): String {
-        val dates = dateRange(item.challenge.createdAt, item.challenge.durationDays)
-        if (item.daysWithSaving == 0) return joinUnbreakable(dates, "nothing saved")
+    private fun habitLine(context: Context, item: ArchiveViewModel.ArchivedChallenge): String {
+        val dates = dateRange(context, item.challenge.createdAt, item.challenge.durationDays)
+        if (item.daysWithSaving == 0) {
+            return joinUnbreakable(dates, context.getString(R.string.archive_nothing_saved))
+        }
 
-        val streak = if (item.longestStreak == 1) "1 day" else "${item.longestStreak} days"
         return joinUnbreakable(
             dates,
-            "saved on ${item.daysWithSaving} of ${item.challenge.durationDays} days",
-            "best streak $streak"
+            context.getString(R.string.archive_saved_on_days, item.daysWithSaving, item.challenge.durationDays),
+            context.getString(R.string.archive_best_streak, days(context, item.longestStreak))
         )
     }
+
+    /** "1 day" or "9 days", with the right plural. */
+    private fun days(context: Context, count: Int): String =
+        context.resources.getQuantityString(R.plurals.common_days, count, count)
 
     /**
      * Joins the pieces with " · ", so that a long line can only wrap between pieces,
@@ -82,13 +92,13 @@ class ArchiveAdapter :
         pieces.joinToString("\u00A0· ")
 
     /** The first and last day of the challenge, e.g. "28 Nov – 7 Dec". */
-    private fun dateRange(createdAt: Long, durationDays: Int): String {
+    private fun dateRange(context: Context, createdAt: Long, durationDays: Int): String {
         val format = SimpleDateFormat("d MMM", Locale.getDefault())
         val lastDay = Calendar.getInstance().apply {
             timeInMillis = createdAt
             add(Calendar.DAY_OF_YEAR, durationDays - 1)
         }
-        return "${format.format(Date(createdAt))} – ${format.format(lastDay.time)}"
+        return context.getString(R.string.archive_date_range, format.format(Date(createdAt)), format.format(lastDay.time))
     }
 }
 

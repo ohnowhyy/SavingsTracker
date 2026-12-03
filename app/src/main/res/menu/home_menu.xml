@@ -9,7 +9,7 @@
         android:icon="@drawable/ic_reminder_on"
         android:title="@string/common_daily_reminder"
         android:visible="false"
-        app:showAsAction="always" />
+        app:showAsAction="ifRoom" />
 
     <!-- Tucked away in the ⋮ menu: rare and can't be undone -->
     <item

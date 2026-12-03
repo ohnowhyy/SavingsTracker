@@ -29,9 +29,9 @@ object ReminderNotification {
         createChannel(context)
 
         val text = if (streak == 0) {
-            "Tap a cell for $goalName to start your streak."
+            context.getString(R.string.reminder_notification_start_streak, goalName)
         } else {
-            "Tap a cell for $goalName to keep your $streak-day streak."
+            context.getString(R.string.reminder_notification_keep_streak, goalName, streak)
         }
 
         // Opens Home when the notification is tapped
@@ -45,7 +45,7 @@ object ReminderNotification {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Time to save")
+            .setContentTitle(context.getString(R.string.reminder_notification_title))
             .setContentText(text)
             .setContentIntent(openHome)
             .setAutoCancel(true)
@@ -62,10 +62,10 @@ object ReminderNotification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Daily reminder",
+                context.getString(R.string.common_daily_reminder),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "A daily nudge to save, on days you haven't saved yet"
+                description = context.getString(R.string.reminder_channel_description)
             }
             context.getSystemService(NotificationManager::class.java)
                 .createNotificationChannel(channel)
