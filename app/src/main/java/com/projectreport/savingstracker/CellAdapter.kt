@@ -3,7 +3,9 @@ package com.projectreport.savingstracker
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -19,6 +21,8 @@ class CellAdapter(
 
     /** Keeps the views of one cell, so they don't have to be looked up again on every scroll. */
     class CellViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val circle: View = view.findViewById(R.id.cellCircle)
+        val checkIcon: ImageView = view.findViewById(R.id.imageCheck)
         val amountText: TextView = view.findViewById(R.id.textAmount)
     }
 
@@ -31,20 +35,27 @@ class CellAdapter(
     /** Fills a cell view with the data of the cell at this position. */
     override fun onBindViewHolder(holder: CellViewHolder, position: Int) {
         val cell = getItem(position)
-        val text = holder.amountText
+        val context = holder.itemView.context
 
-        text.text = text.context.getString(R.string.common_euro_amount, cell.amount)
+        holder.amountText.text = context.getString(R.string.common_euro_amount, cell.amount)
 
-        // Tapped cells are filled with the theme's main colour, untapped ones stay grey
+        // Saved cells are filled with the theme's main colour and get a check mark,
+        // so they can be told apart without relying on colour alone
         if (cell.isTapped) {
-            text.setBackgroundResource(R.drawable.bg_cell_tapped)
-            text.setTextColor(MaterialColors.getColor(text, com.google.android.material.R.attr.colorOnPrimary))
+            holder.circle.setBackgroundResource(R.drawable.bg_cell_tapped)
+            holder.amountText.setTextColor(
+                MaterialColors.getColor(holder.amountText, com.google.android.material.R.attr.colorOnPrimary)
+            )
+            holder.checkIcon.isVisible = true
         } else {
-            text.setBackgroundResource(R.drawable.bg_cell)
-            text.setTextColor(MaterialColors.getColor(text, com.google.android.material.R.attr.colorOnSurfaceVariant))
+            holder.circle.setBackgroundResource(R.drawable.bg_cell)
+            holder.amountText.setTextColor(
+                MaterialColors.getColor(holder.amountText, com.google.android.material.R.attr.colorOnSurfaceVariant)
+            )
+            holder.checkIcon.isVisible = false
         }
 
-        text.setOnClickListener { onCellClick(cell) }
+        holder.circle.setOnClickListener { onCellClick(cell) }
     }
 }
 

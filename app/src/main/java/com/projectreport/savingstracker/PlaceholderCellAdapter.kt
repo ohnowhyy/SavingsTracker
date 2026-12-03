@@ -3,7 +3,6 @@ package com.projectreport.savingstracker
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 /**
@@ -19,7 +18,7 @@ class PlaceholderCellAdapter(
     /** Creates one dashed circle, reusing the normal cell layout so sizes match the real grid. */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PlaceholderViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_cell, parent, false)
-        view.findViewById<TextView>(R.id.textAmount).setBackgroundResource(R.drawable.bg_cell_placeholder)
+        view.findViewById<View>(R.id.cellCircle).setBackgroundResource(R.drawable.bg_cell_placeholder)
         return PlaceholderViewHolder(view)
     }
 
