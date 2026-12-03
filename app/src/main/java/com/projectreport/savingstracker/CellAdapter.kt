@@ -5,6 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -54,6 +56,21 @@ class CellAdapter(
             )
             holder.checkIcon.isVisible = false
         }
+
+        // What screen readers announce for the circle, e.g. "€5, saved"…
+        holder.circle.contentDescription = context.getString(
+            if (cell.isTapped) R.string.home_cell_saved else R.string.home_cell_open,
+            cell.amount
+        )
+        // …and what a double tap does: "Double-tap to mark as not saved"
+        ViewCompat.replaceAccessibilityAction(
+            holder.circle,
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+            context.getString(
+                if (cell.isTapped) R.string.home_cell_action_unsave else R.string.home_cell_action_save
+            ),
+            null
+        )
 
         holder.circle.setOnClickListener { onCellClick(cell) }
     }

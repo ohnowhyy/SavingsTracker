@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:padding="4dp">
 
-    <!-- The circle itself: what the user taps -->
+    <!-- The circle itself: what the user taps, and what screen readers announce -->
     <LinearLayout
         android:id="@+id/cellCircle"
         android:layout_width="0dp"
@@ -29,10 +29,12 @@
             android:visibility="gone"
             app:tint="?attr/colorOnPrimary" />
 
+        <!-- Not read out on its own: the circle's description already includes the amount -->
         <TextView
             android:id="@+id/textAmount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
     </LinearLayout>

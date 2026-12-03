@@ -42,11 +42,13 @@
                 android:paddingTop="8dp"
                 android:paddingBottom="16dp">
 
-                <!-- Shown when there is no active challenge -->
+                <!-- Shown when there is no active challenge. Focusable as a whole, so screen readers
+                     read the title and text together (the button stays a separate stop). -->
                 <LinearLayout
                     android:id="@+id/layoutEmptyState"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:focusable="true"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
                     android:paddingTop="24dp"
@@ -87,13 +89,15 @@
                         android:text="@string/home_button_start_first" />
                 </LinearLayout>
 
-                <!-- Summary of the active challenge: name, days left, saved vs target -->
+                <!-- Summary of the active challenge: name, days left, saved vs target.
+                     Focusable as a whole, so screen readers read the card in one go. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardSummary"
                     style="?attr/materialCardViewOutlinedStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
+                    android:focusable="true"
                     android:visibility="gone"
                     tools:visibility="visible">
 

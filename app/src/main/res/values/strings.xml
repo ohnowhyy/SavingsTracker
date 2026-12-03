@@ -46,6 +46,12 @@
     <string name="home_streak">%1$d day streak</string>
     <string name="home_streak_at_risk">%1$d day streak · save today to keep it</string>
 
+    <!-- Home: what screen readers announce for each grid cell -->
+    <string name="home_cell_saved">€%1$d, saved</string>
+    <string name="home_cell_open">€%1$d, not saved yet</string>
+    <string name="home_cell_action_save">mark as saved</string>
+    <string name="home_cell_action_unsave">mark as not saved</string>
+
     <!-- Home: abandon, completion and time's up dialogs -->
     <string name="home_abandon_title">Abandon %1$s?</string>
     <string name="home_abandon_message">It moves to your archive with €%1$d of €%2$d saved. This can\'t be undone.</string>
@@ -97,6 +103,8 @@
     <string name="new_challenge_hint_reminder_time">Reminder time</string>
     <string name="new_challenge_helper_reminder">Skipped if you already saved that day</string>
     <string name="new_challenge_button_create">Create challenge</string>
+    <!-- What screen readers announce for a chip: its group, then the chip, e.g. "Duration, 30 days" -->
+    <string name="new_challenge_chip_description">%1$s, %2$s</string>
     <string name="new_challenge_created">Challenge created</string>
     <string name="new_challenge_already_active">You already have an active challenge</string>
     <string name="new_challenge_error_name">Please enter a name</string>

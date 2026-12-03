@@ -46,11 +46,13 @@
                     android:paddingTop="8dp"
                     android:paddingBottom="16dp">
 
-                    <!-- Total saved: the big tile -->
+                    <!-- Total saved: the big tile. Each tile is focusable as a whole,
+                         so screen readers read the value and its label together. -->
                     <com.google.android.material.card.MaterialCardView
                         style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:focusable="true">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -90,7 +92,8 @@
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_marginEnd="6dp"
-                            android:layout_weight="1">
+                            android:layout_weight="1"
+                            android:focusable="true">
 
                             <LinearLayout
                                 android:layout_width="match_parent"
@@ -123,7 +126,8 @@
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_marginStart="6dp"
-                            android:layout_weight="1">
+                            android:layout_weight="1"
+                            android:focusable="true">
 
                             <LinearLayout
                                 android:layout_width="match_parent"

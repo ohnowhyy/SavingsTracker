@@ -10,9 +10,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import androidx.room.withTransaction
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
@@ -41,6 +43,10 @@ class NewChallengeActivity : AppCompatActivity() {
 
         // The back arrow in the app bar closes this screen and returns to Home
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+
+        // Screen readers name each chip's group too: "Duration, 30 days" instead of just "30 days"
+        describeChips(R.id.chipGroupDuration, R.string.new_challenge_label_duration)
+        describeChips(R.id.chipGroupDistribution, R.string.new_challenge_label_distribution)
 
         // Keep the chosen time when the screen is rotated
         reminderMinutes = savedInstanceState?.getInt(KEY_REMINDER_MINUTES) ?: ReminderTime.DEFAULT_MINUTES
@@ -185,6 +191,18 @@ class NewChallengeActivity : AppCompatActivity() {
                     finish()
                 }
             }
+        }
+    }
+
+    /** Gives every chip in a group a description that starts with the group's name. */
+    private fun describeChips(groupId: Int, labelId: Int) {
+        val group = findViewById<ChipGroup>(groupId)
+        for (chip in group.children) {
+            chip.contentDescription = getString(
+                R.string.new_challenge_chip_description,
+                getString(labelId),
+                (chip as Chip).text
+            )
         }
     }
 

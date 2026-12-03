@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One finished challenge in the completion trend: name, bar, percentage -->
+<!-- One finished challenge in the completion trend: name, bar, percentage.
+     Focusable as a whole, so screen readers read "name, percentage" in one go. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingVertical="6dp">
@@ -18,12 +20,14 @@
         android:textAppearance="?attr/textAppearanceBodyMedium"
         tools:text="Emergency fund" />
 
+    <!-- Not read out: the percentage next to it already says the same -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progressTrend"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
         android:layout_weight="1"
+        android:importantForAccessibility="no"
         android:max="100"
         app:trackCornerRadius="4dp"
         app:trackThickness="8dp"
