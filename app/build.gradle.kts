@@ -13,6 +13,9 @@ android {
     defaultConfig {
         applicationId = "com.projectreport.savingstracker"
         minSdk = 24
+        // Android 16 (API 36) is current and is what the app was built and tested on.
+        // Moving to the newest version means re-checking its behaviour changes, so it stays for now.
+        //noinspection OldTargetApi
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
