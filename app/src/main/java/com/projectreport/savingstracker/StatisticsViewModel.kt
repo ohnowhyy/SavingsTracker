@@ -24,7 +24,7 @@ class StatisticsViewModel(application: Application) : AndroidViewModel(applicati
             val challenges = database.challengeDao().getAllChallenges().map { challenge ->
                 challenge to database.cellDao().getCellsForChallenge(challenge.id)
             }
-            _statistics.value = StatisticsCalculator.summarise(challenges, TimeZone.getDefault())
+            _statistics.value = StatisticsCalculator.summarize(challenges, TimeZone.getDefault())
         }
     }
 }

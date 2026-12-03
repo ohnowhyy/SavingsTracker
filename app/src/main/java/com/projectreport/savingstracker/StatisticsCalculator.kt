@@ -25,11 +25,11 @@ object StatisticsCalculator {
 
     /**
      * Combines all challenges, oldest first, each with its cells, into the lifetime figures.
-     * The running challenge counts towards total saved and best streak (the money and the run are real),
-     * but not towards the average and the trend, where an unfinished challenge would drag the result down.
+     * The running challenge counts toward total saved and best streak (the money and the run are real),
+     * but not toward the average and the trend, where an unfinished challenge would drag the result down.
      * Returns null when there are no challenges at all.
      */
-    fun summarise(challenges: List<Pair<Challenge, List<Cell>>>, timeZone: TimeZone): Statistics? {
+    fun summarize(challenges: List<Pair<Challenge, List<Cell>>>, timeZone: TimeZone): Statistics? {
         if (challenges.isEmpty()) return null
 
         var totalSaved = 0
@@ -40,11 +40,11 @@ object StatisticsCalculator {
         for ((challenge, cells) in challenges) {
             val saved = ProgressCalculator.savedAmount(cells)
 
-            // Every challenge counts towards the total and the best streak
+            // Every challenge counts toward the total and the best streak
             totalSaved += saved
             bestStreak = maxOf(bestStreak, ProgressCalculator.longestStreak(cells, timeZone))
 
-            // Only finished challenges count towards the average and the trend
+            // Only finished challenges count toward the average and the trend
             if (challenge.status == ChallengeStatus.ACTIVE) {
                 activeGoalName = challenge.goalName
             } else {

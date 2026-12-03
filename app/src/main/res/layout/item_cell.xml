@@ -19,7 +19,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Shown on saved cells, so they don't differ by colour alone -->
+        <!-- Shown on saved cells, so they don't differ by color alone -->
         <ImageView
             android:id="@+id/imageCheck"
             android:layout_width="18dp"

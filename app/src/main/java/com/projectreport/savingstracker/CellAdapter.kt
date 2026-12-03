@@ -41,8 +41,8 @@ class CellAdapter(
 
         holder.amountText.text = context.getString(R.string.common_euro_amount, cell.amount)
 
-        // Saved cells are filled with the theme's main colour and get a check mark,
-        // so they can be told apart without relying on colour alone
+        // Saved cells are filled with the theme's main color and get a check mark,
+        // so they can be told apart without relying on color alone
         if (cell.isTapped) {
             holder.circle.setBackgroundResource(R.drawable.bg_cell_tapped)
             holder.amountText.setTextColor(

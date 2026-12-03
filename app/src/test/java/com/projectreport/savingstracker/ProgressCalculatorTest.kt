@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.TimeZone
 
-/** Unit tests for ProgressCalculator: saved amount, calendar days and days left. */
+/** Unit tests for ProgressCalculator: saved amount and completion, calendar days, days left and streaks. */
 class ProgressCalculatorTest {
 
     // Fixed time zones, so the tests give the same result on any computer

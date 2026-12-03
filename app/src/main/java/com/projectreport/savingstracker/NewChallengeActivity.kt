@@ -52,7 +52,7 @@ class NewChallengeActivity : AppCompatActivity() {
         reminderMinutes = savedInstanceState?.getInt(KEY_REMINDER_MINUTES) ?: ReminderTime.DEFAULT_MINUTES
         showReminderTime()
 
-        // The time field is greyed out (and can't be tapped) while the reminder is switched off.
+        // The time field is grayed out (and can't be tapped) while the reminder is switched off.
         // This also runs when Android restores the switch after a rotation.
         findViewById<MaterialSwitch>(R.id.switchReminder).setOnCheckedChangeListener { _, isChecked ->
             findViewById<TextInputLayout>(R.id.layoutReminder).isEnabled = isChecked
@@ -75,6 +75,7 @@ class NewChallengeActivity : AppCompatActivity() {
         }
     }
 
+    /** Keeps the chosen reminder time when the screen is rebuilt, e.g. after a rotation. */
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_REMINDER_MINUTES, reminderMinutes)

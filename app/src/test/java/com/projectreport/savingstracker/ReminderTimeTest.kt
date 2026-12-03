@@ -47,14 +47,14 @@ class ReminderTimeTest {
     }
 
     @Test
-    fun summerTimeStarts_stillSevenPm() {
+    fun daylightSavingStarts_stillSevenPm() {
         // Clocks go forward on 29 March 2026: the night is one hour shorter
         val now = at(sofia, 2026, 3, 28, 20)
         assertEquals(22 * hour, ReminderTime.millisUntilNext(sevenPm, now, sofia))
     }
 
     @Test
-    fun summerTimeEnds_stillSevenPm() {
+    fun daylightSavingEnds_stillSevenPm() {
         // Clocks go back on 25 October 2026: the night is one hour longer
         val now = at(sofia, 2026, 10, 24, 20)
         assertEquals(24 * hour, ReminderTime.millisUntilNext(sevenPm, now, sofia))

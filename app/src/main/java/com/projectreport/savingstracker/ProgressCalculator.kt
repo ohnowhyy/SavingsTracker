@@ -3,7 +3,8 @@ package com.projectreport.savingstracker
 import java.util.TimeZone
 
 /**
- * Works out the progress figures shown on the home screen.
+ * Works out progress figures from a challenge's cells: saved amount, completion, days left and streaks.
+ * Used by Home, the Archive, Statistics and the daily reminder, so every screen counts the same way.
  * Pure Kotlin with no Android code, so it can be unit tested on the computer.
  */
 object ProgressCalculator {

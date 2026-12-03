@@ -23,9 +23,16 @@ import androidx.room.PrimaryKey
 )
 data class Cell(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** The challenge this cell belongs to. Deleting the challenge deletes its cells too. */
     val challengeId: Long,
+    /** Place in the grid, from 0; the grid is shown in this order. */
     val position: Int,
     val amount: Int,
+    /** True once the user has marked this amount as saved. */
     val isTapped: Boolean = false,
+    /**
+     * When the cell was last tapped or untapped (milliseconds), or null if never.
+     * Streaks and "saved today" are worked out from these times.
+     */
     val changedAt: Long? = null
 )

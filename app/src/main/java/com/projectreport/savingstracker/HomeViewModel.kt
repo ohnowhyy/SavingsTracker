@@ -173,7 +173,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Gives up the active challenge. It keeps its cells and moves to the archive
-     * (status ABANDONED), and Home goes back to its empty state.
+     * (status ABANDONED), and Home goes back to its empty state. The daily reminder
+     * stops by itself: the next ReminderWorker run finds no active challenge.
      */
     fun abandonChallenge() {
         val challenge = _activeChallenge.value?.challenge ?: return

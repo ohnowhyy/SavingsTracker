@@ -17,11 +17,11 @@ interface ChallengeDao {
     @Query("SELECT * FROM challenges WHERE status = 'ACTIVE' LIMIT 1")
     suspend fun getActiveChallenge(): Challenge?
 
-    /** Returns all finished, abandoned and ended challenges, newest first. */
+    /** Returns all completed, abandoned and ended challenges, newest first. */
     @Query("SELECT * FROM challenges WHERE status != 'ACTIVE' ORDER BY createdAt DESC")
     suspend fun getArchivedChallenges(): List<Challenge>
 
-    /** Counts the finished, abandoned and ended challenges. */
+    /** Counts the completed, abandoned and ended challenges. */
     @Query("SELECT COUNT(*) FROM challenges WHERE status != 'ACTIVE'")
     suspend fun countArchivedChallenges(): Int
 

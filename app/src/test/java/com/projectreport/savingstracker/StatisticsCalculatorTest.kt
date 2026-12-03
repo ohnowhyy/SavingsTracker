@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.TimeZone
 
-/** Unit tests for StatisticsCalculator: which challenges count towards which statistic. */
+/** Unit tests for StatisticsCalculator: which challenges count toward which statistic. */
 class StatisticsCalculatorTest {
 
     // A fixed time zone, so the streaks give the same result on any computer
@@ -33,12 +33,12 @@ class StatisticsCalculatorTest {
 
     @Test
     fun noChallenges_noStatistics() {
-        assertNull(StatisticsCalculator.summarise(emptyList(), utc))
+        assertNull(StatisticsCalculator.summarize(emptyList(), utc))
     }
 
     @Test
     fun totalSaved_includesTheRunningChallenge() {
-        val stats = StatisticsCalculator.summarise(
+        val stats = StatisticsCalculator.summarize(
             listOf(
                 challenge("Finished", 100, ChallengeStatus.COMPLETED) to listOf(saved(50, 0), saved(50, 1)),
                 challenge("Running", 100, ChallengeStatus.ACTIVE) to listOf(saved(30, 5), open(70))
@@ -51,7 +51,7 @@ class StatisticsCalculatorTest {
     @Test
     fun bestStreak_includesTheRunningChallenge() {
         // Finished: 2 days in a row. Running: 3 days in a row
-        val stats = StatisticsCalculator.summarise(
+        val stats = StatisticsCalculator.summarize(
             listOf(
                 challenge("Finished", 20, ChallengeStatus.ABANDONED) to
                     listOf(saved(5, 0), saved(5, 1), open(10)),
@@ -66,7 +66,7 @@ class StatisticsCalculatorTest {
     @Test
     fun averageAndTrend_leaveOutTheRunningChallenge() {
         // The running challenge is only at 10%; counting it would pull the average down to 55%
-        val stats = StatisticsCalculator.summarise(
+        val stats = StatisticsCalculator.summarize(
             listOf(
                 challenge("Finished", 50, ChallengeStatus.COMPLETED) to listOf(saved(50, 0)),
                 challenge("Running", 100, ChallengeStatus.ACTIVE) to listOf(saved(10, 5), open(90))
@@ -80,7 +80,7 @@ class StatisticsCalculatorTest {
 
     @Test
     fun trend_keepsTheOrderOldestFirst() {
-        val stats = StatisticsCalculator.summarise(
+        val stats = StatisticsCalculator.summarize(
             listOf(
                 challenge("First", 100, ChallengeStatus.COMPLETED) to listOf(saved(100, 0)),
                 challenge("Second", 100, ChallengeStatus.ABANDONED) to listOf(saved(40, 10), open(60)),
@@ -95,7 +95,7 @@ class StatisticsCalculatorTest {
 
     @Test
     fun onlyARunningChallenge_hasNoAverageOrTrendYet() {
-        val stats = StatisticsCalculator.summarise(
+        val stats = StatisticsCalculator.summarize(
             listOf(challenge("Running", 100, ChallengeStatus.ACTIVE) to listOf(saved(25, 0), open(75))),
             utc
         )!!

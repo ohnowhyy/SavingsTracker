@@ -37,7 +37,7 @@ object ReminderTime {
     /**
      * How long until the reminder time next comes round, from now.
      * Today if that time is still ahead, otherwise tomorrow. Adding a calendar day
-     * (not 24 hours) keeps it at the same clock time when summer time starts or ends.
+     * (not 24 hours) keeps it at the same clock time when daylight saving time starts or ends.
      */
     fun millisUntilNext(minutes: Int, now: Long, timeZone: TimeZone): Long {
         val next = Calendar.getInstance(timeZone).apply {

@@ -25,12 +25,14 @@ class ArchiveAdapter :
         val habitText: TextView = view.findViewById(R.id.textHabit)
     }
 
+    /** Creates a new, empty card view when the list needs one. */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ArchiveViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_archived_challenge, parent, false)
         return ArchiveViewHolder(view)
     }
 
+    /** Fills a card with the past challenge at this position. */
     override fun onBindViewHolder(holder: ArchiveViewHolder, position: Int) {
         val item = getItem(position)
         val challenge = item.challenge
@@ -49,7 +51,8 @@ class ArchiveAdapter :
 
     /**
      * The text of the result pill. Completed challenges just show 100%;
-     * the others say how they ended, so an abandoned challenge is never mistaken for a finished one.
+     * the others say how they ended, so an abandoned challenge is never mistaken for a completed one.
+     * The archive never contains an ACTIVE challenge; it is listed only so every status is covered.
      */
     private fun resultLabel(context: Context, status: ChallengeStatus, percent: Int): String = when (status) {
         ChallengeStatus.COMPLETED, ChallengeStatus.ACTIVE -> context.getString(R.string.common_percent, percent)

@@ -49,7 +49,7 @@ object GridGenerator {
     }
 
     /**
-     * Makes amounts that climb evenly from small to large, centred on the average.
+     * Makes amounts that climb evenly from small to large, centered on the average.
      * Example: €500 over 30 days with a €50 max runs from €1 up to about €33.
      */
     private fun ascending(target: Int, maxPerDay: Int, days: Int): List<Int> {

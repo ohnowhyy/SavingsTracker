@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** Unit tests for GridGenerator. grid size, exact sum and per-cell limits for all four distribution types. **/
+/** Unit tests for GridGenerator: grid size, exact sum and per-cell limits for all four distribution types. */
 class GridGeneratorTest {
 
     /** Checks the three rules every grid must follow. */
