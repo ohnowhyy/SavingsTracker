@@ -106,10 +106,10 @@ class NewChallengeActivity : AppCompatActivity() {
         // Check the values
         val result = ChallengeValidator.validate(goalName, targetText, maxPerDayText, durationDays)
 
-        // Show each error under its field (null removes an old error)
-        findViewById<TextInputLayout>(R.id.layoutGoalName).error = result.goalNameError
-        findViewById<TextInputLayout>(R.id.layoutTarget).error = result.targetError
-        findViewById<TextInputLayout>(R.id.layoutMaxPerDay).error = result.maxPerDayError
+        // Show each problem under its field (null removes an old error)
+        findViewById<TextInputLayout>(R.id.layoutGoalName).error = messageFor(result.goalNameError)
+        findViewById<TextInputLayout>(R.id.layoutTarget).error = messageFor(result.targetError)
+        findViewById<TextInputLayout>(R.id.layoutMaxPerDay).error = messageFor(result.maxPerDayError)
 
         if (!result.isValid) return
 
@@ -186,6 +186,18 @@ class NewChallengeActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Turns a problem found by the validator into the message shown under its field. */
+    private fun messageFor(error: ChallengeValidator.FieldError?): String? = when (error) {
+        null -> null
+        ChallengeValidator.FieldError.NameMissing -> getString(R.string.new_challenge_error_name)
+        ChallengeValidator.FieldError.AmountMissing -> getString(R.string.new_challenge_error_amount)
+        is ChallengeValidator.FieldError.TargetBelowDays ->
+            getString(R.string.new_challenge_error_target_below_days, error.days)
+        ChallengeValidator.FieldError.MaxNotPositive -> getString(R.string.new_challenge_error_max_zero)
+        is ChallengeValidator.FieldError.MaxTooLow ->
+            getString(R.string.new_challenge_error_max_too_low, error.days, error.maxPerDay, error.total)
     }
 
     /** Books the reminder if the user allowed notifications; otherwise saves it as off, so the bell shows it's off. */

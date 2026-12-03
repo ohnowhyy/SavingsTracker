@@ -49,13 +49,13 @@ class ChallengeValidatorTest {
     @Test
     fun emptyName_hasError() {
         val result = validate(goalName = "")
-        assertNotNull(result.goalNameError)
+        assertEquals(ChallengeValidator.FieldError.NameMissing, result.goalNameError)
         assertFalse(result.isValid)
     }
 
     @Test
     fun nameWithOnlySpaces_hasError() {
-        assertNotNull(validate(goalName = "   ").goalNameError)
+        assertEquals(ChallengeValidator.FieldError.NameMissing, validate(goalName = "   ").goalNameError)
     }
 
     // --- Target ---
@@ -63,7 +63,7 @@ class ChallengeValidatorTest {
     @Test
     fun emptyTarget_hasError() {
         val result = validate(target = "")
-        assertNotNull(result.targetError)
+        assertEquals(ChallengeValidator.FieldError.AmountMissing, result.targetError)
         assertFalse(result.isValid)
     }
 
@@ -71,26 +71,29 @@ class ChallengeValidatorTest {
     fun targetBelowDays_explainsTheMinimum() {
         // Every cell needs at least €1, so 30 days need at least €30
         val result = validate(target = "20", days = 30)
-        assertEquals("Must be at least €30 for 30 days", result.targetError)
+        assertEquals(ChallengeValidator.FieldError.TargetBelowDays(days = 30), result.targetError)
     }
 
     // --- Maximum per day ---
 
     @Test
     fun emptyMax_hasError() {
-        assertNotNull(validate(maxPerDay = "").maxPerDayError)
+        assertEquals(ChallengeValidator.FieldError.AmountMissing, validate(maxPerDay = "").maxPerDayError)
     }
 
     @Test
     fun zeroMax_hasError() {
-        assertNotNull(validate(maxPerDay = "0").maxPerDayError)
+        assertEquals(ChallengeValidator.FieldError.MaxNotPositive, validate(maxPerDay = "0").maxPerDayError)
     }
 
     @Test
     fun maxTooLow_showsTheNumbers() {
         // 10 days × €20 can never reach €300
         val result = validate(target = "300", maxPerDay = "20", days = 10)
-        assertEquals("Too low: 10 days × €20 is only €200", result.maxPerDayError)
+        assertEquals(
+            ChallengeValidator.FieldError.MaxTooLow(days = 10, maxPerDay = 20, total = 200),
+            result.maxPerDayError
+        )
         assertFalse(result.isValid)
     }
 

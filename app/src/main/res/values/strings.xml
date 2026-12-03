@@ -92,6 +92,11 @@
     <string name="new_challenge_button_create">Create challenge</string>
     <string name="new_challenge_created">Challenge created</string>
     <string name="new_challenge_already_active">You already have an active challenge</string>
+    <string name="new_challenge_error_name">Please enter a name</string>
+    <string name="new_challenge_error_amount">Please enter an amount</string>
+    <string name="new_challenge_error_target_below_days">Must be at least €%1$d for %1$d days</string>
+    <string name="new_challenge_error_max_zero">Must be more than €0</string>
+    <string name="new_challenge_error_max_too_low">Too low: %1$d days × €%2$d is only €%3$d</string>
 
     <!-- Archive -->
     <string name="archive_title">Archive</string>
