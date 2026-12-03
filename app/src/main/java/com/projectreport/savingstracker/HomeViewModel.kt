@@ -193,7 +193,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             database.challengeDao().update(
                 challenge.copy(reminderMinutes = minutes, reminderEnabled = true)
             )
-            ReminderScheduler.schedule(getApplication<Application>(), minutes)
+            ReminderScheduler.schedule(getApplication(), minutes)
             load()
         }
     }
@@ -203,7 +203,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val challenge = _activeChallenge.value?.challenge ?: return
         viewModelScope.launch {
             database.challengeDao().update(challenge.copy(reminderEnabled = false))
-            ReminderScheduler.cancel(getApplication<Application>())
+            ReminderScheduler.cancel(getApplication())
             load()
         }
     }

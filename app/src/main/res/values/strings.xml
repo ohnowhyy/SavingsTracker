@@ -1,4 +1,11 @@
-<resources>
+<!--
+  Lint's PluralsCandidate check is off for this file. It flags every number followed by a word,
+  but each case was checked: amounts ("€25 saved"), counts that are always 10 or more
+  ("of 50 days", "of 10 cells") and compound adjectives ("8 day streak") need no plural.
+  Real plurals are in <plurals> below (common_days, home_days_left).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="PluralsCandidate">
     <string name="app_name">Savings Tracker</string>
 
     <!-- Shared by several screens -->

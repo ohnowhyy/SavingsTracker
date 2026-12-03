@@ -23,10 +23,14 @@
             app:title="@string/statistics_title" />
 
         <!-- The statistics, or a short message when there are no challenges yet -->
+        <!-- This weight sits inside the outer one that splits the screen between content and
+             bottom bar, so Android measures this part twice. For one screen with a single
+             scrolling area that cost is negligible, so lint's NestedWeights warning is off here. -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            tools:ignore="NestedWeights">
 
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/scrollStatistics"
