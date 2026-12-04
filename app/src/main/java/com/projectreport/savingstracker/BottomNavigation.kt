@@ -15,6 +15,10 @@ fun AppCompatActivity.setUpBottomNavigation(currentItemId: Int) {
     val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
     bottomNav.selectedItemId = currentItemId
 
+    // Tapping the screen you're already on does nothing (without this, Material would
+    // treat it as a new selection: Home would close itself, Archive would reopen)
+    bottomNav.setOnItemReselectedListener { }
+
     bottomNav.setOnItemSelectedListener { item ->
         when (item.itemId) {
             // Home is always underneath, so closing this screen reveals it
